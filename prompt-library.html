@@ -1864,5 +1864,291 @@ document.getElementById("totalCatCount").textContent = CATEGORIES.length - 1;
 renderSidebar();
 renderCards("all", "");
 </script>
+
+<!-- ============================================================
+  Three.js 动画演示区 — 本地试验嵌入
+  依据：cloudai-x/threejs-skills · threejs-animation SKILL.md (500 行, r186)
+  独立 demo：experiments/threejs-animation-demo.html（4 场景完整版）
+  这里嵌入 2 个核心场景（crossFadeTo 交叉淡化 + setEffectiveWeight 混合），
+  用 importmap 加载 three@0.186.0 module，不影响主脚本（经典 &lt;script&gt; 标签）。
+============================================================ -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.186.0/build/three.module.js"
+  }
+}
+</script>
+<style>
+/* Three.js 演示区 — 沿用库深色 token */
+#threejs-demo {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 999;
+  display: none;
+  flex-direction: column;
+  padding: 24px;
+  overflow: auto;
+}
+#threejs-demo.open { display: flex; }
+#threejs-demo .tj-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+#threejs-demo h2 { font-size: 20px; font-weight: 700; }
+#threejs-demo .tj-sub { font-size: 13px; color: var(--text-muted); }
+#threejs-demo .tj-close {
+  margin-left: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+#threejs-demo .tj-close:hover { color: var(--text); border-color: var(--accent); }
+#threejs-demo .tj-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+@media (max-width: 800px) { #threejs-demo .tj-grid { grid-template-columns: 1fr; } }
+#threejs-demo .tj-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+#threejs-demo .tj-card canvas { display: block; width: 100%; height: 320px; }
+#threejs-demo .tj-cap {
+  padding: 14px 18px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+#threejs-demo .tj-cap b { color: var(--text); font-size: 14px; display: block; margin-bottom: 4px; }
+#threejs-demo .tj-cap code {
+  background: var(--code-bg);
+  color: var(--code-number);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 12px;
+}
+#threejs-demo .tj-ctrl { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+#threejs-demo .tj-ctrl button {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 12px;
+  padding: 5px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+#threejs-demo .tj-ctrl button:hover { color: var(--text); border-color: var(--accent); }
+#threejs-demo .tj-ctrl button.on { color: #fff; background: var(--accent); border-color: var(--accent); }
+#threejs-demo .tj-ctrl input[type="range"] { flex: 1; min-width: 140px; accent-color: var(--accent); }
+#threejs-demo .tj-ctrl label { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 8px; }
+#threejs-demo .tj-note {
+  margin-top: 20px;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+#threejs-demo .tj-note b { color: var(--text); }
+.tj-fab {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 500;
+  background: var(--accent);
+  color: #04121f;
+  border: none;
+  border-radius: 28px;
+  padding: 12px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(56, 189, 248, 0.35);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.tj-fab:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(56, 189, 248, 0.5); }
+.tj-fab:active { transform: translateY(0) scale(0.97); }
+</style>
+
+<div id="threejs-demo">
+  <div class="tj-header">
+    <h2>Three.js 动画系统</h2>
+    <span class="tj-sub">AnimationMixer 交叉淡化 + 权重混合 · threejs-animation skill 试验</span>
+    <button class="tj-close" onclick="document.getElementById('threejs-demo').classList.remove('open')">关闭 ✕</button>
+  </div>
+  <div class="tj-grid">
+    <div class="tj-card">
+      <canvas id="tj1" width="560" height="320"></canvas>
+      <div class="tj-cap">
+        <b>① crossFadeTo 交叉淡化</b>
+        两个 clip 共享轨道，<code>idle.crossFadeTo(spin, 0.4, false)</code> 0.4s 平滑交接。
+        <div class="tj-ctrl">
+          <button data-mode="idle" class="on">Idle（漂浮）</button>
+          <button data-mode="spin">Spin（旋转）</button>
+        </div>
+      </div>
+    </div>
+    <div class="tj-card">
+      <canvas id="tj2" width="560" height="320"></canvas>
+      <div class="tj-cap">
+        <b>② setEffectiveWeight 混合 + additive 呼吸</b>
+        滑块驱动 idle↔jump 互补权重，叠加 <code>makeClipAdditive</code> 呼吸。
+        <div class="tj-ctrl">
+          <label>混合 <input type="range" id="tjBlend" min="0" max="1" step="0.01" value="0.5"></label>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tj-note">
+    <b>核心规则</b>（来自 SKILL.md）：每帧 <code>timer.update()</code> 必须第一行 → <code>mixer.update(delta)</code> 驱动所有 action →
+    <code>renderer.setAnimationLoop</code>；轨道命名 <code>.position[y]</code>；values 长度 = times × valueSize；
+    程序化覆盖须在 <code>mixer.update</code> 之后。完整 4 场景 demo 见 <code>experiments/threejs-animation-demo.html</code>。
+  </div>
+</div>
+
+<button class="tj-fab" id="tjFab" onclick="document.getElementById('threejs-demo').classList.add('open')">🎬 Three.js 演示</button>
+
+<script type="module">
+import * as THREE from "three";
+
+// 演示区未打开时暂停渲染（SKILL 415-416 行：离屏 mixer 不 update）
+const demoEl = document.getElementById("threejs-demo");
+let running = false;
+
+function makeRenderer(canvas) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+  return renderer;
+}
+
+function makeScene(cameraPos) {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0f172a);
+  const cam = new THREE.PerspectiveCamera(50, 560 / 320, 0.1, 100);
+  cam.position.set(...cameraPos);
+  cam.lookAt(0, 0.2, 0);
+  const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+  sun.position.set(3, 5, 2);
+  scene.add(sun, new THREE.HemisphereLight(0xffffff, 0x444444, 1.2));
+  const grid = new THREE.GridHelper(6, 12, 0x334155, 0x1e293b);
+  grid.position.y = -0.5;
+  scene.add(grid);
+  return { scene, cam };
+}
+
+// ---- 场景 1：crossFadeTo ----
+const r1 = makeRenderer(document.getElementById("tj1"));
+const s1 = makeScene([0, 1.2, 3.5]);
+const m1 = new THREE.Mesh(
+  new THREE.BoxGeometry(1, 1, 1),
+  new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.4, metalness: 0.1 })
+);
+m1.position.y = 0.5;
+s1.scene.add(m1);
+
+const idle1 = new THREE.AnimationClip("idle", 2, [
+  new THREE.NumberKeyframeTrack(".position[y]", [0, 1, 2], [0.5, 0.85, 0.5]),
+]);
+const spin1 = new THREE.AnimationClip("spin", 1, [
+  new THREE.NumberKeyframeTrack(".rotation[y]", [0, 1], [0, Math.PI * 2]),
+]);
+const mixer1 = new THREE.AnimationMixer(m1);
+const a1 = mixer1.clipAction(idle1).play();
+const b1 = mixer1.clipAction(spin1).play();
+b1.setEffectiveWeight(0);
+
+const t1 = new THREE.Timer();
+t1.connect(document);
+
+document.querySelectorAll('[data-mode]').forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll('[data-mode]').forEach(b => b.classList.remove("on"));
+    btn.classList.add("on");
+    if (btn.dataset.mode === "spin") a1.crossFadeTo(b1, 0.4, false);
+    else b1.crossFadeTo(a1, 0.4, false);
+  });
+});
+
+// ---- 场景 2：weight 混合 + additive ----
+const r2 = makeRenderer(document.getElementById("tj2"));
+const s2 = makeScene([0, 1.2, 3.5]);
+const m2 = new THREE.Mesh(
+  new THREE.IcosahedronGeometry(0.7, 0),
+  new THREE.MeshStandardMaterial({ color: 0x34d399, roughness: 0.35, flatShading: true })
+);
+m2.position.y = 0.5;
+s2.scene.add(m2);
+
+const idle2 = new THREE.AnimationClip("idle", 2, [
+  new THREE.NumberKeyframeTrack(".position[y]", [0, 1, 2], [0.5, 0.58, 0.5]),
+]);
+const jump2 = new THREE.AnimationClip("jump", 1, [
+  new THREE.NumberKeyframeTrack(".position[y]", [0, 0.5, 1], [0.5, 1.5, 0.5]),
+]);
+const breath2 = new THREE.AnimationClip("breath", 2, [
+  new THREE.NumberKeyframeTrack(".position[y]", [0, 1, 2], [0, 0.03, 0]),
+]);
+THREE.AnimationUtils.makeClipAdditive(breath2);
+
+const mixer2 = new THREE.AnimationMixer(m2);
+const idlA = mixer2.clipAction(idle2).play();
+const jmpA = mixer2.clipAction(jump2).play();
+mixer2.clipAction(breath2).play();
+
+const blendEl = document.getElementById("tjBlend");
+function applyBlend() {
+  const t = parseFloat(blendEl.value);
+  idlA.setEffectiveWeight(1 - t);
+  jmpA.setEffectiveWeight(t);
+}
+applyBlend();
+blendEl.addEventListener("input", applyBlend);
+
+const t2 = new THREE.Timer();
+t2.connect(document);
+
+// ---- 渲染循环（仅演示区打开时运行）----
+function loop() {
+  if (!running) return;
+  t1.update();
+  t2.update();
+  mixer1.update(t1.getDelta());
+  mixer2.update(t2.getDelta());
+  r1.render(s1.scene, s1.cam);
+  r2.render(s2.scene, s2.cam);
+  requestAnimationFrame(loop);
+}
+
+// 监听演示区开合
+const obs = new MutationObserver(() => {
+  const open = demoEl.classList.contains("open");
+  if (open && !running) {
+    running = true;
+    // 重置 Timer 避免 tab 隐藏期间 delta 爆炸
+    t1.update();
+    t2.update();
+    loop();
+  } else if (!open) {
+    running = false;
+  }
+});
+obs.observe(demoEl, { attributes: true, attributeFilter: ["class"] });
+</script>
 </body>
 </html>

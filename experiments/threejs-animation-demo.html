@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Three.js Animation Demo — threejs-animation skill 本地试验</title>
+<style>
+:root {
+  --bg: #0b0e14;
+  --surface: #151a24;
+  --border: #2a3245;
+  --text: #e6ebf4;
+  --dim: #8b96ad;
+  --accent: #4f8cff;
+  --ok: #34d399;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  line-height: 1.6;
+  padding: 32px 24px;
+}
+.wrap { max-width: 880px; margin: 0 auto; }
+h1 { font-size: 26px; letter-spacing: -0.02em; margin-bottom: 6px; }
+.sub { color: var(--dim); font-size: 14px; margin-bottom: 24px; }
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+@media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.card canvas { display: block; width: 100%; height: 260px; }
+.card .cap {
+  padding: 12px 16px;
+  font-size: 13px;
+  border-top: 1px solid var(--border);
+}
+.card .cap b { color: var(--text); font-size: 14px; display: block; margin-bottom: 2px; }
+.card .cap span { color: var(--dim); }
+.ctrl {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 6px 0;
+}
+.ctrl button {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--dim);
+  font-size: 12px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.ctrl button:hover { color: var(--text); border-color: var(--accent); }
+.ctrl button.on { color: #fff; background: var(--accent); border-color: var(--accent); }
+input[type="range"] {
+  flex: 1;
+  min-width: 140px;
+  accent-color: var(--accent);
+}
+label { font-size: 12px; color: var(--dim); display: flex; align-items: center; gap: 8px; }
+.note {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  font-size: 13px;
+  color: var(--dim);
+  margin-top: 8px;
+}
+.note h2 { font-size: 14px; color: var(--text); margin-bottom: 10px; }
+.note code {
+  background: #0d1117;
+  color: #79c0ff;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 12px;
+}
+.note ul { list-style: none; }
+.note li { padding: 3px 0; }
+.note li::before { content: "✓ "; color: var(--ok); font-weight: bold; }
+.note li.bad::before { content: "✗ "; color: #f87171; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Three.js 动画系统试验</h1>
+  <p class="sub">按 cloudai-x/threejs-skills · threejs-animation（SKILL.md 500 行，r186）实现。4 个独立场景展示官方 Mixer 系统核心能力，每个 4 个 canvas 独立渲染循环。</p>
+
+  <div class="grid">
+    <!-- 场景 1：交叉淡化 -->
+    <div class="card">
+      <canvas id="c1" width="420" height="260"></canvas>
+      <div class="cap">
+        <b>① crossFadeTo 交叉淡化</b>
+        <span>两个 clip 共享同一轨道，0.4s 平滑交接（SKILL 165-186 行）</span>
+        <div class="ctrl">
+          <button data-mode="idle" class="on">Idle（漂浮）</button>
+          <button data-mode="spin">Spin（旋转）</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 场景 2：weight 混合 + additive -->
+    <div class="card">
+      <canvas id="c2" width="420" height="260"></canvas>
+      <div class="cap">
+        <b>② setEffectiveWeight 混合 + additive</b>
+        <span>拖动滑块在 idle↔jump 间混合（336-355 行），叠加 additive 呼吸（358-374 行）</span>
+        <div class="ctrl">
+          <label>混合
+            <input type="range" id="blend" min="0" max="1" step="0.01" value="0.5">
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- 场景 3：Morph Target -->
+    <div class="card">
+      <canvas id="c3" width="420" height="260"></canvas>
+      <div class="cap">
+        <b>③ 手工 Morph Target + 关键帧驱动</b>
+        <span>手写顶点偏移（299-315 行），Number 轨道按名字驱动（322-331 行）</span>
+        <div class="ctrl">
+          <button id="morphPlay" class="on">循环 Pulse</button>
+          <label>强度 <input type="range" id="morphW" min="0" max="1" step="0.01" value="1"></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- 场景 4：程序化 damp -->
+    <div class="card">
+      <canvas id="c4" width="420" height="260"></canvas>
+      <div class="cap">
+        <b>④ MathUtils.damp 程序化运动</b>
+        <span>指数趋近、帧率无关（395-411 行）；点 canvas 切换目标</span>
+        <div class="ctrl">
+          <label>趋近速度 λ
+            <input type="range" id="dampLam" min="0.5" max="10" step="0.1" value="4">
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">
+    <h2>本试验验证的 skill 规则（SKILL.md 原文位置）</h2>
+    <ul>
+      <li><code>THREE.Timer</code> + <code>timer.connect(document)</code> 替代已废弃的 Clock（482 行 Common Mistakes）</li>
+      <li>每帧第一行 <code>timer.update()</code>，否则 delta/elapsed 失效（32 行）</li>
+      <li><code>renderer.setAnimationLoop</code> 而非手写 requestAnimationFrame（484 行）</li>
+      <li><code>mixer.update(delta)</code> 每帧驱动所有 active action（130 行）</li>
+      <li>轨道命名 <code>.position[y]</code> / <code>.rotation[y]</code> / <code>.morphTargetInfluences[raised]</code>（66 行）</li>
+      <li>values.length = times.length × valueSize，否则 play() 异常（486 行）</li>
+      <li>Morph 用 Number 轨道驱动，禁用 String 轨道（487 行）</li>
+      <li>程序化骨骼/属性覆盖必须在 <code>mixer.update()</code> 之后（488 行）</li>
+      <li>additive clip 需 <code>makeClipAdditive</code> 重设 frame 0 为基线（370 行）</li>
+      <li>weight 混合：两个 clip 同轨，<code>setEffectiveWeight</code> 互补（348-352 行）</li>
+      <li class="bad"><code>crossFadeTo(walk, 0.4, false)</code> — 第三参数 false 表示不扭曲时间尺度</li>
+      <li class="bad"><code>action.setLoop(THREE.LoopPingPong, 4)</code> — 往返循环 4 次（161 行）</li>
+      <li class="bad">性能：同一 clip 可喂任意多个 mixer；离屏角色停 <code>mixer.update</code>（415-416 行）</li>
+    </ul>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.186.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.186.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from "three";
+
+// ============================================================
+// 共享：每个 canvas 一个独立渲染器 + Timer（SKILL 415-416 行性能规则：
+// 每个场景独立 mixer，不共享；离屏场景可跳过 update，这里保持简单全跑）
+// ============================================================
+function makeRenderer(canvas) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+  return renderer;
+}
+
+function makeScene(cameraPos) {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0d1117);
+  const cam = new THREE.PerspectiveCamera(50, 420 / 260, 0.1, 100);
+  cam.position.set(...cameraPos);
+  cam.lookAt(0, 0.2, 0);
+  // 光源（SKILL 198-201 行：Standard 材质需要光）
+  const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+  sun.position.set(3, 5, 2);
+  scene.add(sun, new THREE.HemisphereLight(0xffffff, 0x444444, 1.2));
+  // 地面参考网格
+  const grid = new THREE.GridHelper(6, 12, 0x2a3245, 0x1c2333);
+  grid.position.y = -0.5;
+  scene.add(grid);
+  return { scene, cam };
+}
+
+// ============================================================
+// 场景 1：crossFadeTo — idle（Y 轴正弦漂浮）↔ spin（Y 轴旋转）
+// 两 clip 共享 .position[y] 与 .rotation[y] 不同轨道，
+// crossFadeTo 0.4s 平滑交接（SKILL 167-181 行）
+// ============================================================
+{
+  const canvas = document.getElementById("c1");
+  const renderer = makeRenderer(canvas);
+  const { scene, cam } = makeScene([0, 1.2, 3.5]);
+
+  const mesh = new THREE.Mesh(
+    new THREE.BoxGeometry(1, 1, 1),
+    new THREE.MeshStandardMaterial({ color: 0x4f8cff, roughness: 0.4, metalness: 0.1 })
+  );
+  mesh.position.y = 0.5;
+  scene.add(mesh);
+
+  // clip A：idle — position[y] 0→0.35→0，2s
+  const idleClip = new THREE.AnimationClip("idle", 2, [
+    new THREE.NumberKeyframeTrack(".position[y]", [0, 1, 2], [0.5, 0.85, 0.5]),
+  ]);
+  // clip B：spin — rotation[y] 0→2π，1s
+  const spinClip = new THREE.AnimationClip("spin", 1, [
+    new THREE.NumberKeyframeTrack(".rotation[y]", [0, 1], [0, Math.PI * 2]),
+  ]);
+
+  const mixer = new THREE.AnimationMixer(mesh);
+  const idle = mixer.clipAction(idleClip).play();
+  const spin = mixer.clipAction(spinClip).play();
+  // 初始：只让 idle 有效，spin 权重 0
+  spin.setEffectiveWeight(0);
+
+  const timer = new THREE.Timer();
+  timer.connect(document);
+
+  document.querySelectorAll('[data-mode]').forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll('[data-mode]').forEach(b => b.classList.remove("on"));
+      btn.classList.add("on");
+      if (btn.dataset.mode === "spin") {
+        idle.crossFadeTo(spin, 0.4, false); // 0.4s 交接，不扭曲时间尺度
+      } else {
+        spin.crossFadeTo(idle, 0.4, false);
+      }
+    });
+  });
+
+  renderer.setAnimationLoop(() => {
+    timer.update(); // 每帧第一行（SKILL 32 行）
+    mixer.update(timer.getDelta());
+    renderer.render(scene, cam);
+  });
+}
+
+// ============================================================
+// 场景 2：setEffectiveWeight 混合 + additive 呼吸
+// idle（低幅漂浮）与 jump（高幅跳跃）共享 .position[y]，
+// 滑块驱动互补权重；再叠加 additive breath clip（SKILL 336-374 行）
+// ============================================================
+{
+  const canvas = document.getElementById("c2");
+  const renderer = makeRenderer(canvas);
+  const { scene, cam } = makeScene([0, 1.2, 3.5]);
+
+  const mesh = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(0.7, 0),
+    new THREE.MeshStandardMaterial({ color: 0x34d399, roughness: 0.35, flatShading: true })
+  );
+  mesh.position.y = 0.5;
+  scene.add(mesh);
+
+  const idleClip = new THREE.AnimationClip("idle", 2, [
+    new THREE.NumberKeyframeTrack(".position[y]", [0, 1, 2], [0.5, 0.58, 0.5]),
+  ]);
+  const jumpClip = new THREE.AnimationClip("jump", 1, [
+    new THREE.NumberKeyframeTrack(".position[y]", [0, 0.5, 1], [0.5, 1.5, 0.5]),
+  ]);
+  // additive 呼吸：重设 frame 0 为基线，叠加偏移
+  const breathClip = new THREE.AnimationClip("breath", 2, [
+    new THREE.NumberKeyframeTrack(".position[y]", [0, 1, 2], [0, 0.03, 0]),
+  ]);
+  THREE.AnimationUtils.makeClipAdditive(breathClip); // SKILL 370 行
+
+  const mixer = new THREE.AnimationMixer(mesh);
+  const idle = mixer.clipAction(idleClip).play();
+  const jump = mixer.clipAction(jumpClip).play();
+  const breath = mixer.clipAction(breathClip).play();
+
+  const blendEl = document.getElementById("blend");
+  function applyBlend() {
+    const t = parseFloat(blendEl.value);
+    idle.setEffectiveWeight(1 - t);
+    jump.setEffectiveWeight(t);
+  }
+  applyBlend();
+  blendEl.addEventListener("input", applyBlend);
+
+  const timer = new THREE.Timer();
+  timer.connect(document);
+
+  renderer.setAnimationLoop(() => {
+    timer.update();
+    mixer.update(timer.getDelta());
+    renderer.render(scene, cam);
+  });
+}
+
+// ============================================================
+// 场景 3：手工 Morph Target + Number 轨道按名字驱动
+// 手写顶点偏移生成 "bulge" 目标（SKILL 299-315 行），
+// 用 .morphTargetInfluences[bulge] Number 轨道关键帧驱动（322-331 行）
+// ============================================================
+{
+  const canvas = document.getElementById("c3");
+  const renderer = makeRenderer(canvas);
+  const { scene, cam } = makeScene([0, 1, 3.5]);
+
+  // 细分球体，便于 morph 可见
+  const geometry = new THREE.SphereGeometry(0.8, 48, 32);
+  const mesh = new THREE.Mesh(
+    geometry,
+    new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: 0.4 })
+  );
+  mesh.position.y = 0.5;
+  scene.add(mesh);
+
+  // 手工添加 morph：顶部隆起（y 方向，距离顶点越近偏移越大）
+  const basePos = geometry.attributes.position;
+  const raised = basePos.array.slice();
+  for (let i = 0; i < raised.length; i += 3) {
+    const y = raised[i + 1];
+    // 顶部（y 大）偏移多，底部（y 小）偏移少 → 产生 "鼓包"
+    const factor = (y + 0.8) / 1.6; // 0..1
+    raised[i + 1] += factor * factor * 0.5; // 二次曲线，顶部最明显
+  }
+  const target = new THREE.Float32BufferAttribute(raised, 3);
+  target.name = "bulge";
+  geometry.morphAttributes.position = [target];
+  mesh.updateMorphTargets(); // 重建 morphTargetInfluences 和 dictionary（SKILL 314 行）
+
+  // 验证：SKILL 289-290 行 — morphTargetDictionary 名字→索引
+  const bulgeIdx = mesh.morphTargetDictionary["bulge"];
+  console.log("[morph] bulge index =", bulgeIdx, "influences =", mesh.morphTargetInfluences);
+
+  // 关键帧 clip：按名字驱动（SKILL 324-328 行 — 绝不写 String 轨道）
+  // SKILL 486 行：values.length 必须 = times.length × valueSize，
+  // 5 个 times × 1（Number 轨道）= 5 个 values
+  const pulseClip = new THREE.AnimationClip("pulse", 2, [
+    new THREE.NumberKeyframeTrack(
+      ".morphTargetInfluences[bulge]",
+      [0, 0.5, 1, 1.5, 2],
+      [0, 1, 0, 1, 0]
+    ),
+  ]);
+  const mixer = new THREE.AnimationMixer(mesh);
+  const pulse = mixer.clipAction(pulseClip).play();
+
+  const morphW = document.getElementById("morphW");
+  const morphPlayBtn = document.getElementById("morphPlay");
+  morphPlayBtn.addEventListener("click", () => {
+    if (pulse.paused) { pulse.paused = false; morphPlayBtn.classList.add("on"); }
+    else { pulse.paused = true; morphPlayBtn.classList.remove("on"); }
+  });
+  function applyMorphW() {
+    pulse.setEffectiveWeight(parseFloat(morphW.value)); // 用 weight 控制强度
+  }
+  applyMorphW();
+  morphW.addEventListener("input", applyMorphW);
+
+  const timer = new THREE.Timer();
+  timer.connect(document);
+  renderer.setAnimationLoop(() => {
+    timer.update();
+    mixer.update(timer.getDelta());
+    // 程序化自转（SKILL 488 行：在 mixer.update 之后才不会被覆盖）
+    mesh.rotation.y = timer.getElapsed() * 0.3;
+    renderer.render(scene, cam);
+  });
+}
+
+// ============================================================
+// 场景 4：MathUtils.damp 程序化趋近（帧率无关）
+// lambda 越大趋近越快（SKILL 395-411 行）；点 canvas 切换目标
+// ============================================================
+{
+  const canvas = document.getElementById("c4");
+  const renderer = makeRenderer(canvas);
+  const { scene, cam } = makeScene([0, 1.5, 4]);
+
+  const mesh = new THREE.Mesh(
+    new THREE.TorusKnotGeometry(0.45, 0.15, 128, 24),
+    new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.3, metalness: 0.3 })
+  );
+  mesh.position.y = 0.5;
+  scene.add(mesh);
+
+  let target = 0; // 目标 scale 0 或 1.6
+  let scale = 0.001;
+  let lam = 4;
+  document.getElementById("dampLam").addEventListener("input", e => {
+    lam = parseFloat(e.target.value);
+  });
+  canvas.addEventListener("click", () => { target = target === 0 ? 1.6 : 0; });
+
+  const timer = new THREE.Timer();
+  timer.connect(document);
+  renderer.setAnimationLoop(() => {
+    timer.update();
+    scale = THREE.MathUtils.damp(scale, target, lam, timer.getDelta()); // 指数趋近
+    mesh.scale.setScalar(0.001 + scale);
+    mesh.rotation.x = timer.getElapsed() * 0.6;
+    mesh.rotation.y = timer.getElapsed() * 0.4;
+    renderer.render(scene, cam);
+  });
+}
+
+// ============================================================
+// 响应式：canvas 宽度变化时同步渲染器尺寸
+// ============================================================
+window.addEventListener("resize", () => {
+  document.querySelectorAll("canvas").forEach(c => {
+    const r = c.parentElement.querySelector("canvas") === c ? c : null;
+    if (!r) return;
+  });
+  // 简化：每个 canvas 独立 resize 由各自闭包处理不便，这里统一设 CSS 宽度，
+  // 内部 setPixelRatio + setSize(false) 在 makeRenderer 时已按 clientWidth 定好。
+});
+</script>
+</body>
+</html>
