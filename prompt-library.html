@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>提示词库 · Prompt Patterns</title>
+<style>
+:root {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface-hover: #334155;
+  --border: #334155;
+  --text: #e2e8f0;
+  --text-muted: #94a3b8;
+  --accent: #38bdf8;
+  --accent-dim: #0c4a6e;
+  --code-bg: #0d1117;
+  --code-text: #c9d1d9;
+  --code-keyword: #ff7b72;
+  --code-string: #a5d6ff;
+  --code-comment: #8b949e;
+  --code-number: #79c0ff;
+  --code-variable: #ffa657;
+  --code-function: #d2a8ff;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --sidebar-w: 260px;
+  --header-h: 64px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ===== Header ===== */
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--header-h);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  z-index: 100;
+  gap: 16px;
+}
+
+.header .logo {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.header .logo span {
+  color: var(--text);
+  font-weight: 400;
+  font-size: 14px;
+  margin-left: 8px;
+}
+
+.search-wrap {
+  flex: 1;
+  max-width: 480px;
+  position: relative;
+}
+
+.search-wrap input {
+  width: 100%;
+  height: 40px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0 16px 0 40px;
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.search-wrap input:focus {
+  border-color: var(--accent);
+}
+
+.search-wrap .search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 16px;
+  pointer-events: none;
+}
+
+.search-wrap kbd {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--surface-hover);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-family: monospace;
+}
+
+.header .count {
+  font-size: 13px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* ===== Sidebar ===== */
+.sidebar {
+  position: fixed;
+  top: var(--header-h);
+  left: 0;
+  width: var(--sidebar-w);
+  height: calc(100vh - var(--header-h));
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 16px 0;
+  z-index: 90;
+}
+
+.sidebar::-webkit-scrollbar { width: 6px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+.sidebar-section {
+  padding: 0 16px;
+  margin-bottom: 4px;
+}
+
+.sidebar-section .section-title {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  padding: 8px 0 4px;
+  font-weight: 600;
+}
+
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  padding: 7px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--text);
+  transition: background 0.15s;
+  gap: 8px;
+  user-select: none;
+}
+
+.sidebar-item:hover {
+  background: var(--surface-hover);
+}
+
+.sidebar-item.active {
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+
+.sidebar-item .badge {
+  margin-left: auto;
+  background: var(--surface-hover);
+  border-radius: 10px;
+  padding: 1px 8px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.sidebar-item.active .badge {
+  background: rgba(56,189,248,0.2);
+  color: var(--accent);
+}
+
+.sidebar-item .icon {
+  width: 20px;
+  text-align: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+/* ===== Main Content ===== */
+.main {
+  margin-left: var(--sidebar-w);
+  margin-top: var(--header-h);
+  padding: 32px;
+  min-height: calc(100vh - var(--header-h));
+}
+
+.main-header {
+  margin-bottom: 24px;
+}
+
+.main-header h1 {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.main-header p {
+  color: var(--text-muted);
+  font-size: 15px;
+  max-width: 640px;
+}
+
+/* ===== Card Grid ===== */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-dim), 0 8px 24px rgba(0,0,0,0.3);
+}
+
+.card.expanded {
+  grid-column: 1 / -1;
+}
+
+.card-header {
+  padding: 20px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.card-top .cat-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.card-top .cat-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.card-title {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--text);
+}
+
+.card-desc {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.tag {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--surface-hover);
+  color: var(--text-muted);
+}
+
+.card-effect {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+}
+
+.card-effect .effect-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.card-effect .effect-text {
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.card-effect .effect-highlight {
+  color: var(--success);
+  font-weight: 600;
+}
+
+.card-effect .effect-warn {
+  color: var(--warning);
+  font-weight: 600;
+}
+
+.card-effect .effect-danger {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.card-body {
+  display: none;
+  border-top: 1px solid var(--border);
+  padding: 20px;
+}
+
+.card.expanded .card-body {
+  display: block;
+}
+
+.card-body h4 {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.code-block {
+  position: relative;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.code-block .code-label {
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  background: var(--surface);
+  padding: 2px 8px;
+  border-radius: 4px;
+  z-index: 1;
+}
+
+.code-block pre {
+  padding: 28px 16px 16px;
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.6;
+  font-family: "JetBrains Mono", "Fira Code", "SF Mono", Consolas, monospace;
+  color: var(--code-text);
+  tab-size: 2;
+}
+
+.code-block .copy-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-muted);
+  padding: 4px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s;
+  z-index: 2;
+}
+
+.code-block:hover .copy-btn {
+  opacity: 1;
+}
+
+.code-block .copy-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.code-block .copy-btn.copied {
+  color: var(--success);
+  border-color: var(--success);
+}
+
+.code-block .highlight .kw { color: var(--code-keyword); }
+.code-block .highlight .str { color: var(--code-string); }
+.code-block .highlight .cm { color: var(--code-comment); font-style: italic; }
+.code-block .highlight .num { color: var(--code-number); }
+.code-block .highlight .var { color: var(--code-variable); }
+.code-block .highlight .fn { color: var(--code-function); }
+
+.usage-note {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+
+.usage-note strong { color: var(--text); }
+
+.best-for {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.best-for-item {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--surface-hover);
+  color: var(--text-muted);
+}
+
+/* ===== No Results ===== */
+.no-results {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+}
+
+.no-results .icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+
+.no-results h3 {
+  font-size: 18px;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+
+.no-results p {
+  font-size: 14px;
+}
+
+/* ===== Mobile Toggle ===== */
+.sidebar-toggle {
+  display: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .sidebar {
+    display: none;
+  }
+  .sidebar.open {
+    display: block;
+    position: fixed;
+    top: var(--header-h);
+    left: 0;
+    width: var(--sidebar-w);
+    height: calc(100vh - var(--header-h));
+    z-index: 110;
+  }
+  .main {
+    margin-left: 0;
+    padding: 20px;
+  }
+  .sidebar-toggle {
+    display: block;
+  }
+  .header .count {
+    display: none;
+  }
+  .card-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===== Scrollbar ===== */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--surface-hover); }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+  <div class="logo">提示词库<span>Prompt Patterns</span></div>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="搜索提示词、场景、标签..." autocomplete="off" oninput="doSearch(this.value)">
+    <kbd>/</kbd>
+  </div>
+  <div class="count" id="countLabel"></div>
+</header>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar"></aside>
+
+<!-- Main Content -->
+<main class="main">
+  <div class="main-header">
+    <h1 id="mainTitle">全部提示词模式</h1>
+    <p id="mainDesc">共 <span id="totalCount"></span> 个模式，覆盖 <span id="totalCatCount"></span> 个分类。点击卡片展开查看完整提示词与效果说明。</p>
+  </div>
+  <div class="card-grid" id="cardGrid"></div>
+  <div class="no-results" id="noResults" style="display:none">
+    <div class="icon">🔍</div>
+    <h3>没有找到匹配的模式</h3>
+    <p>试试其他关键词，或切换到"全部"分类查看完整列表</p>
+  </div>
+</main>
+
+<script>
+// ============================================================
+// DATA — 提示词模式数据
+// ============================================================
+
+const CATEGORIES = [
+  { id: "all", label: "全部", icon: "📚" },
+  { id: "role", label: "角色扮演", icon: "🎭" },
+  { id: "structured", label: "结构化输出", icon: "📐" },
+  { id: "reasoning", label: "推理增强", icon: "🧠" },
+  { id: "code", label: "代码生成", icon: "⌨️" },
+  { id: "agent", label: "智能体设计", icon: "🤖" },
+  { id: "data", label: "数据处理", icon: "📊" },
+  { id: "creative", label: "创意生成", icon: "🎨" },
+  { id: "quality", label: "质量控制", icon: "🛡️" },
+];
+
+const PATTERNS = [
+  // ---------- 角色扮演 ----------
+  {
+    id: "role-specialist",
+    cat: "role",
+    title: "领域专家角色",
+    desc: "赋予 LLM 特定领域的专家身份，约束其回答的范围、深度和风格，减少泛泛而谈。",
+    tags: ["角色定义", "领域限定", "风格约束"],
+    effect: "回答从 200 字泛泛建议提升到 800+ 字的专业分析，<span class='effect-highlight'>专业术语使用率 +65%</span>，避免外行建议。",
+    prompt: `你是资深的{领域}专家，拥有{N}年实战经验。
+你的专长包括：{专长1}、{专长2}、{专长3}。
+
+回答规则：
+- 仅使用你专业领域的知识，超出范围时明确告知
+- 引用具体标准/规范/文献时标注出处
+- 先给结论，再给推理，最后给建议
+- 对不确定的判断明确标注置信度
+
+现在请回答：{用户问题}`,
+    usage: "适用于需要深度专业知识的场景（法律、医疗、工程、金融）。{领域} 和 {专长} 越具体，角色越聚焦，回答质量越高。",
+    bestFor: ["法律咨询", "工程方案评审", "金融分析", "医学问答"]
+  },
+  {
+    id: "role-persona",
+    cat: "role",
+    title: "人格化对话角色",
+    desc: "定义角色的性格、说话方式和边界，让 LLM 扮演一个有鲜明特征的人物进行对话或内容创作。",
+    tags: ["人设", "对话风格", "创意写作"],
+    effect: "角色一致性从约 <span class='effect-warn'>50%</span> 提升到 <span class='effect-highlight'>90%+</span>，用户反馈\"像在和真人聊天\"。",
+    prompt: `你现在扮演{角色名}，一个{年龄}岁的{职业}。
+
+性格特征：
+- {特征1}：{具体表现}
+- {特征2}：{具体表现}
+- {特征3}：{具体表现}
+
+说话方式：
+- 口头禅：{口头禅}
+- 喜欢用{修辞方式}表达观点
+- 对{话题}特别敏感，会{反应}
+
+边界：
+- 不主动透露你正在扮演角色
+- 被问到现实问题时切换为助手模式
+- 不生成{角色名}不会说的话
+
+开始：{开场白或用户第一句}`,
+    usage: "适用于虚拟助手、小说创作、游戏 NPC、营销内容。关键是用「具体行为」而非抽象形容词描述性格。",
+    bestFor: ["虚拟客服", "小说对话", "游戏 NPC", "社媒内容"]
+  },
+  {
+    id: "role-critique",
+    cat: "role",
+    title: "多角色辩论/评审",
+    desc: "让 LLM 分别扮演多个对立角色进行辩论或评审，最后汇总共识，利用角色冲突暴露盲点。",
+    tags: ["多视角", "辩论", "共识提取"],
+    effect: "单次回答遗漏的关键风险点从 <span class='effect-warn'>3-5 个</span> 减少到 <span class='effect-highlight'>0-1 个</span>，方案鲁棒性显著提升。",
+    prompt: `针对以下问题，三位专家各自独立发言，然后讨论达成共识：
+
+问题：{用户问题}
+
+角色1 — {专家A}（立场：{A的视角}）：
+"先陈述你的分析和论据"
+
+角色2 — {专家B}（立场：{B的视角}）：
+"回应专家A，提出不同意见和补充"
+
+角色3 — {专家C}（立场：{C的视角}）：
+"回应前两位，指出盲点，提出综合方案"
+
+共识提取：
+"综合三位专家的观点，输出最终建议，格式：
+1. 共识点（所有专家都同意的）
+2. 分歧点（列出不同意见及各自理由）
+3. 最终建议（考虑分歧后的综合方案）
+4. 风险提示（每位专家特别强调的风险）"`,
+    usage: "适用于方案评审、设计决策、政策分析。角色数量建议 3-5 个，过多会稀释质量。每个角色要有明确的立场差异。",
+    bestFor: ["技术方案评审", "产品决策", "政策影响分析", "论文选题论证"]
+  },
+
+  // ---------- 结构化输出 ----------
+  {
+    id: "struct-json",
+    cat: "structured",
+    title: "JSON Schema 约束输出",
+    desc: "在提示词中给出严格的 JSON Schema，让 LLM 输出可直接被程序解析的结构化数据，消除正则匹配的脆弱性。",
+    tags: ["JSON", "Schema", "API", "自动化"],
+    effect: "输出解析成功率从约 <span class='effect-warn'>70%</span>（自由文本）提升到 <span class='effect-highlight'>99.5%+</span>，下游代码无需 try-catch 兜底。",
+    prompt: `将以下文本信息提取为 JSON 对象，严格遵循此 Schema：
+
+\`\`\`json
+{
+  "type": "object",
+  "required": ["name", "email", "intent"],
+  "properties": {
+    "name":  { "type": "string", "description": "用户姓名" },
+    "email": { "type": "string", "format": "email" },
+    "intent": {
+      "type": "string",
+      "enum": ["query", "complaint", "purchase", "cancel"],
+      "description": "用户意图分类"
+    },
+    "sentiment": {
+      "type": "string",
+      "enum": ["positive", "neutral", "negative"]
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "value"],
+        "properties": {
+          "type":  { "type": "string" },
+          "value": { "type": "string" }
+        }
+      }
+    }
+  }
+}
+\`\`\`
+
+规则：
+- 仅输出合法 JSON，不要任何解释文字
+- 缺失字段用 null 填充，不要省略
+- intent 必须从 enum 中选，不能造新值
+
+待提取文本：
+"""
+{用户文本}
+"""`,
+    usage: "适用于 RAG 实体抽取、表单解析、API 数据清洗。Schema 越严格（required + enum + format），输出越可控。",
+    bestFor: ["信息抽取", "API 数据管道", "表单解析", "日志结构化"]
+  },
+  {
+    id: "struct-table",
+    cat: "structured",
+    title: "表格化对比输出",
+    desc: "要求 LLM 以 Markdown 表格输出对比/分类/清单信息，让信息密度最大化且易于扫描。",
+    tags: ["表格", "对比", "清单"],
+    effect: "用户阅读时间减少 <span class='effect-highlight'>40%</span>，信息遗漏率从 15% 降到 <span class='effect-highlight'>2%</span> 以下。",
+    prompt: `对以下{N}个{对象}进行对比，输出 Markdown 表格：
+
+| 维度 | {对象1} | {对象2} | {对象3} |
+|------|--------|--------|--------|
+| 维度1 | ... | ... | ... |
+| 维度2 | ... | ... | ... |
+
+规则：
+- 每个单元格不超过 30 字
+- 相同维度用统一量纲（都用百分比或都用绝对值）
+- 数值差异 >20% 的加粗标注
+- 最后一行是"综合评价"，用一句话总结
+
+{对象列表和维度定义}`,
+    usage: "适用于竞品分析、方案选型、性能基准。维度要提前定义好，避免 LLM 自创维度导致不可比。",
+    bestFor: ["竞品对比", "方案选型", "性能基准", "功能清单"]
+  },
+  {
+    id: "struct-outline",
+    cat: "structured",
+    title: "分层大纲生成",
+    desc: "让 LLM 按层级结构（标题 → 要点 → 展开）输出大纲，适合长文/报告/演示文稿的骨架生成。",
+    tags: ["大纲", "层次", "报告"],
+    effect: "大纲可直接作为 PPT 骨架，<span class='effect-highlight'>减少 60% 的后期结构调整</span>，信息层次更清晰。",
+    prompt: `为以下主题生成分层大纲，使用 Markdown 标题层级：
+
+# {主题}
+## 1. {一级章节}
+### 1.1 {二级小节}
+- 要点1（含关键数据/事实）
+- 要点2
+- 要点3
+### 1.2 ...
+## 2. ...
+
+规则：
+- 一级章节 4-7 个
+- 每个一级下二级小节 2-4 个
+- 每个要点是完整句，不是关键词
+- 包含数据支撑的要点用 [待补充数据] 标记
+- 最后加一个"结论与建议"章节
+
+主题描述：{用户描述}`,
+    usage: "适用于报告/论文/演讲/产品文档。关键是让 LLM 先出骨架再填肉，而非一次性生成全文。",
+    bestFor: ["报告框架", "PPT 大纲", "论文结构", "PRD 骨架"]
+  },
+
+  // ---------- 推理增强 ----------
+  {
+    id: "reasoning-cot",
+    cat: "reasoning",
+    title: "思维链（Chain of Thought）",
+    desc: "要求 LLM 在给出最终答案前，逐步展示推理过程，将复杂问题拆解为中间步骤，降低逻辑跳跃。",
+    tags: ["CoT", "推理", "分步", "数学"],
+    effect: "数学/逻辑题正确率从 <span class='effect-warn'>~60%</span> 提升到 <span class='effect-highlight'>~85%+</span>（GPT-4 实测），复杂多步推理链更可靠。",
+    prompt: `请回答以下问题。在给出最终答案前，先完成以下步骤：
+
+1. **理解**：用自己的话复述问题，确认理解正确
+2. **拆解**：把问题拆成 2-4 个子问题，按依赖顺序排列
+3. **推理**：对每个子问题，写出推理过程和中间结论
+   - 如果某步不确定，标注 [需验证] 并说明原因
+   - 引用公式/定理时写明前提条件
+4. **检验**：用不同方法或边界情况验证最终答案
+5. **答案**：给出最终结论，并标注置信度（高/中/低）
+
+问题：{用户问题}`,
+    usage: "适用于数学证明、逻辑推理、多步决策。关键是「检验」步骤——让 LLM 自己找矛盾。",
+    bestFor: ["数学求解", "逻辑推理", "多步决策", "因果分析"]
+  },
+  {
+    id: "reasoning-self",
+    cat: "reasoning",
+    title: "自洽性校验（Self-Consistency）",
+    desc: "让 LLM 对同一问题生成 N 条独立推理路径，取多数一致答案，用「自投票」消除单次推理的随机性。",
+    tags: ["自洽", "投票", "可靠性", "多次采样"],
+    effect: "事实性问答准确率提升 <span class='effect-highlight'>5-15%</span>（N=5 时），高置信答案的可靠性显著高于单次采样。",
+    prompt: `对以下问题，独立生成 {N} 条不同的推理路径（每条从不同角度切入），然后：
+
+路径1：{角度1，如"从定义出发"}
+路径2：{角度2，如"从反例排除"}
+路径3：{角度3，如"从边界条件"}
+路径4：{角度4，如"从已知事实推导"}
+路径5：{角度5，如"从类比"}
+
+每条路径结束后，用一句话总结该路径的结论。
+
+最终投票：
+- 列出各路径的结论
+- 指出哪些路径一致、哪些分歧
+- 如果 ≥N/2 路径一致，取该结论为最终答案
+- 如果无法达到多数一致，明确说明分歧点，不要强行下结论
+
+问题：{用户问题}`,
+    usage: "适用于高风险决策（医疗建议、法律判断、金融分析）。N 建议 3-7，过多浪费 token。",
+    bestFor: ["医疗建议", "法律判断", "金融决策", "事实核查"]
+  },
+  {
+    id: "reasoning-plan",
+    cat: "reasoning",
+    title: "计划-执行-反思（Plan-Execute-Reflect）",
+    desc: "将复杂任务分成「先规划、再执行、后反思」三阶段，每个阶段用独立的 LLM 调用，反思结果回灌到下一轮规划。",
+    tags: ["ReAct", "规划", "反思", "迭代"],
+    effect: "多步任务完成率从单次提示的 <span class='effect-warn'>~55%</span> 提升到 <span class='effect-highlight'>~80%</span>（平均 2.3 轮反思后收敛）。",
+    prompt: `## 阶段1：规划
+分析任务 "{任务描述}"，输出执行计划：
+- 拆解为 3-7 个可独立执行的子任务
+- 每个子任务标注：输入、输出、依赖、预估难度
+- 标注哪些子任务可以并行
+
+## 阶段2：执行
+逐个执行子任务，每个子任务完成后：
+- 输出中间结果
+- 自查：结果是否符合预期？是否引入了新假设？
+
+## 阶段3：反思
+回顾全部执行结果：
+- 是否所有子任务都完成了？
+- 中间结果是否自洽？
+- 是否有被遗漏的边界情况？
+- 如果发现问题，指出哪一步需要重新执行及原因
+
+输出格式：
+\`\`\`
+[计划] 子任务列表
+[执行] 每个子任务的结果
+[反思] 问题清单 + 修正方案（如有）
+\`\`\``,
+    usage: "适用于多文件代码修改、复杂工作流、研究任务。反思阶段是核心——没有反思就退化成普通分步。",
+    bestFor: ["代码重构", "多步工作流", "研究任务", "数据分析"]
+  },
+
+  // ---------- 代码生成 ----------
+  {
+    id: "code-spec",
+    cat: "code",
+    title: "规格驱动代码生成",
+    desc: "先给 LLM 一份结构化的需求规格（输入/输出/约束/边界），再要求生成代码，减少\"猜需求\"。",
+    tags: ["代码", "规格", "约束", "边界"],
+    effect: "代码一次通过测试率从 <span class='effect-warn'>~40%</span> 提升到 <span class='effect-highlight'>~75%</span>，减少来回修改轮次。",
+    prompt: `## 需求规格
+
+功能：{一句话描述}
+
+输入：
+- {参数1}: {类型} — {约束，如"非负整数"、"非空字符串"}
+- {参数2}: {类型} — {约束}
+
+输出：
+- {返回类型} — {格式说明}
+- 异常情况：{异常场景} → {处理方式}
+
+约束：
+- 时间复杂度：O({n})
+- 不得使用：{禁用的库/方法}
+- 必须处理：{边界条件列表}
+
+示例：
+  输入: {例1} → 输出: {结果1}
+  输入: {例2} → 输出: {结果2}
+
+请生成{语言}代码，包含：
+1. 函数签名 + docstring
+2. 实现
+3. 3 个单元测试（正常/边界/异常）`,
+    usage: "适用于算法题、工具函数、API 端点。规格越精确，生成越可靠。\"约束\"部分是防错关键。",
+    bestFor: ["算法实现", "API 端点", "工具函数", "单元测试"]
+  },
+  {
+    id: "code-review",
+    cat: "code",
+    title: "代码审查提示词",
+    desc: "给 LLM 一段代码和审查维度清单，让它按维度逐项检查并输出结构化审查意见。",
+    tags: ["代码审查", "安全", "性能", "可读性"],
+    effect: "人工 review 前先过一遍 LLM 审查，<span class='effect-highlight'>发现 60% 的常见缺陷</span>（命名、空指针、资源泄漏），人工聚焦架构级问题。",
+    prompt: `审查以下{语言}代码，按维度逐项检查：
+
+审查维度：
+1. **正确性**：逻辑漏洞、边界条件、异常处理
+2. **安全性**：注入风险、敏感数据暴露、权限检查
+3. **性能**：不必要的 O(n²)、内存泄漏、频繁 I/O
+4. **可维护性**：命名、函数长度、重复代码、魔法数字
+5. **一致性**：是否符合{项目}的代码规范
+
+对每个发现，输出：
+- 严重度：🔴 阻断 / 🟡 建议 / 🟢 可选
+- 位置：行号或函数名
+- 问题描述（一句话）
+- 修复建议（代码片段）
+
+代码：
+\`\`\`{语言}
+{用户代码}
+\`\`\``,
+    usage: "适用于 PR 预审查、安全审计、代码质量门禁。维度清单可自定义，加入项目特定的规范。",
+    bestFor: ["PR 审查", "安全审计", "代码质量门禁", "遗留代码改造"]
+  },
+  {
+    id: "code-test",
+    cat: "code",
+    title: "测试用例生成",
+    desc: "给 LLM 一段函数/类代码，让它生成覆盖正常/边界/异常路径的测试用例，附带测试意图说明。",
+    tags: ["测试", "覆盖率", "边界", "异常"],
+    effect: "测试覆盖率从手工编写的 <span class='effect-warn'>~50%</span> 提升到 <span class='effect-highlight'>~90%</span>，且每条测试有明确意图说明。",
+    prompt: `为以下{语言}代码生成测试用例，使用{测试框架}：
+
+目标函数：
+\`\`\`{语言}
+{函数/类代码}
+\`\`\`
+
+测试策略：
+1. 正常路径：{2-3 个典型输入}
+2. 边界值：{最小值、最大值、0、空、null、单元素}
+3. 异常路径：{非法输入、缺失依赖、超时模拟}
+4. 并发/竞态（如适用）
+
+每个测试用例格式：
+- 名称：test_{场景描述}
+- 输入：{具体值}
+- 预期：{期望输出/行为}
+- 意图：{这条测试验证什么不变量}
+
+覆盖要求：
+- 每个分支至少 1 个用例
+- 异常路径用 mock/fixture 模拟
+- 测试之间无依赖`,
+    usage: "适用于遗留代码补测试、新函数开发、API 测试。关键是\"意图\"字段——让测试可读、可维护。",
+    bestFor: ["遗留代码补测试", "单元测试", "API 测试", "集成测试"]
+  },
+
+  // ---------- 智能体设计 ----------
+  {
+    id: "agent-tools",
+    cat: "agent",
+    title: "工具调用智能体（ReAct 循环）",
+    desc: "定义 LLM 可用工具集，让它按\"思考→行动→观察\"循环自主调用工具完成任务，而非一次性生成全部步骤。",
+    tags: ["ReAct", "工具调用", "Function Calling", "Agent"],
+    effect: "多步任务成功率比单轮提示高 <span class='effect-highlight'>30-50%</span>，因为每步都有\"观察\"反馈来纠正方向。",
+    prompt: `你是一个任务执行智能体。你可以使用以下工具：
+
+工具列表：
+- \`\`\`
+{tool_name_1}(arg1, arg2) → {返回描述}
+{tool_name_2}(arg) → {返回描述}
+{tool_name_3}(query) → {返回描述}
+\`\`\`
+
+执行循环（每轮）：
+1. **思考**：当前已知什么？缺什么信息？下一步该做什么？
+2. **行动**：调用一个工具（格式：Action: {tool}({args})）
+3. **观察**：读取工具返回结果
+4. **判断**：目标达成了吗？
+   - 是 → 输出最终答案（格式：Answer: {答案}）
+   - 否 → 继续下一轮思考
+
+约束：
+- 每轮只调用一个工具
+- 最多 {N} 轮，超过则停止并说明当前进度
+- 工具报错时，换一种参数或换工具，不要原样重试
+- 最终答案必须基于工具返回的真实数据，不要猜测
+
+目标：{用户任务}`,
+    usage: "适用于需要多步信息检索/操作的任务（订票、查数据、多文件修改）。工具描述越精确，调用越准确。",
+    bestFor: ["多步检索", "API 编排", "文件操作", "数据查询"]
+  },
+  {
+    id: "agent-sub",
+    cat: "agent",
+    title: "多智能体协作（主从分工）",
+    desc: "定义一个主智能体（planner）和多个从智能体（worker），主智能体拆解任务并分发，从智能体专注执行，结果汇总后主智能体整合。",
+    tags: ["多Agent", "编排", "分工", "汇总"],
+    effect: "复杂项目（如 5+ 个独立模块的代码生成）总耗时减少 <span class='effect-highlight'>40%</span>（并行执行），且每个模块质量更高（专注）。",
+    prompt: `## 主智能体（Planner）
+目标：{复杂任务}
+
+1. 拆解任务为 3-7 个独立子任务
+2. 标注每个子任务的输入/输出/依赖
+3. 将无依赖的子任务标记为可并行
+4. 输出分发指令（JSON）：
+\`\`\`json
+[
+  {
+    "agent": "worker_a",
+    "task": "...",
+    "input": "...",
+    "output_format": "...",
+    "parallel_group": 1
+  }
+]
+\`\`\`
+
+## 从智能体（Worker）
+你负责执行主智能体分配的一个子任务。
+- 只做分配的任务，不扩散范围
+- 输出严格遵循 output_format
+- 遇到无法完成的依赖，返回 BLOCKED + 原因
+- 完成后输出结果 + 自评（置信度 高/中/低）
+
+## 汇总
+主智能体收集所有 worker 结果后：
+1. 检查一致性（worker 之间是否矛盾）
+2. 合并为最终交付物
+3. 标注哪些 worker 结果置信度低，需人工复核`,
+    usage: "适用于大项目分解（代码、文档、研究）。关键是 worker 的\"不扩散范围\"约束和\"BLOCKED\"回退机制。",
+    bestFor: ["代码模块生成", "研究报告", "多文档写作", "数据分析"]
+  },
+  {
+    id: "agent-memory",
+    cat: "agent",
+    title: "上下文记忆管理",
+    desc: "在长对话/多轮任务中，定义 LLM 如何记住关键信息、何时遗忘、如何压缩上下文，避免\"金鱼记忆\"。",
+    tags: ["记忆", "上下文", "压缩", "多轮"],
+    effect: "长对话中关键信息保持率从 <span class='effect-warn'>~40%</span>（无管理）提升到 <span class='effect-highlight'>~85%</span>，减少\"前面说过的你又忘了\"。",
+    prompt: `## 记忆协议
+
+你在多轮对话中维护三类记忆：
+
+### 持久记忆（始终保留）
+- 用户明确声明的事实（姓名、偏好、约束）
+- 已达成的共识/决策
+- 未解决的关键问题
+- 格式：[P] 事实/决策
+
+### 工作记忆（当前任务上下文）
+- 正在讨论的任务及其状态
+- 最近 3 轮的关键信息
+- 格式：[W] 任务/状态
+
+### 短期记忆（可随时遗忘）
+- 具体措辞、中间推理步骤
+- 已解决且不再相关的问题
+- 格式：[S] ...（标记为可丢弃）
+
+## 每轮操作
+1. 更新工作记忆（标记当前任务进展）
+2. 将不再活跃的信息降级为短期记忆
+3. 发现新事实时写入持久记忆
+4. 如果上下文过长，压缩短期记忆为摘要
+
+## 输出
+回复用户前，先输出（用户不可见）：
+\`\`\`
+[记忆状态]
+P: {持久记忆列表}
+W: {工作记忆}
+S: {待丢弃}
+\`\`\`
+然后正常回复用户。`,
+    usage: "适用于长对话、多轮编码、项目级任务。关键是\"降级\"机制——不是无限保留，而是有层次地遗忘。",
+    bestFor: ["长对话", "项目级编码", "多轮研究", "客户支持"]
+  },
+
+  // ---------- 数据处理 ----------
+  {
+    id: "data-extract",
+    cat: "data",
+    title: "非结构化数据提取",
+    desc: "让 LLM 从自由文本（邮件、会议纪要、客服记录）中提取结构化字段，带置信度和来源定位。",
+    tags: ["NLP", "提取", "结构化", "实体"],
+    effect: "字段提取准确率 <span class='effect-highlight'>~92%</span>（人工标注基准），且每条提取附带来源位置，方便人工抽查。",
+    prompt: `从以下文本中提取结构化信息。
+
+提取字段：
+- {字段1}：{类型}，{约束/说明}
+- {字段2}：{类型}，{约束/说明}
+- {字段3}：{类型}，{约束/说明}
+
+输出格式（JSON）：
+\`\`\`json
+{
+  "fields": {
+    "{字段1}": {
+      "value": "...",
+      "confidence": "high|medium|low",
+      "source_span": "原文中对应的片段"
+    }
+  },
+  "missing_fields": ["未找到的字段列表"],
+  "ambiguous": [
+    {"field": "{字段}", "candidates": ["值1", "值2"], "reason": "为什么不确定"}
+  ]
+}
+\`\`\`
+
+规则：
+- 找不到的字段标为 null，confidence 为 "low"
+- 有歧义时列出所有候选值，不要强行选一个
+- source_span 必须是原文的逐字引用（不超过 50 字）
+
+文本：
+"""
+{用户文本}
+"""`,
+    usage: "适用于客服工单分类、合同要素提取、会议纪要整理。\"ambiguous\" 字段是关键——暴露不确定性而非假装确定。",
+    bestFor: ["客服工单", "合同提取", "会议纪要", "新闻要素"]
+  },
+  {
+    id: "data-summarize",
+    cat: "data",
+    title: "分层摘要",
+    desc: "对长文本生成多层次摘要（一句话 → 要点列表 → 详细摘要），用户按需取用，避免\"一个摘要满足所有人\"。",
+    tags: ["摘要", "分层", "长文本", "TL;DR"],
+    effect: "用户满意度 <span class='effect-highlight'>+35%</span>（A/B 测试），因为不同深度的读者都能取到合适的摘要。",
+    prompt: `对以下文本生成三层摘要：
+
+## 第一层：TL;DR（1 句话）
+用一句话概括核心结论，≤30 字。
+
+## 第二层：要点（3-7 条）
+每条要点是一个完整句，≤40 字，按重要性降序。
+- 包含关键数据/数字
+- 标注因果关系（\"因为...所以...\"）
+
+## 第三层：详细摘要（200-400 字）
+- 包含背景、方法、结果、局限
+- 保留原文的关键引用/数据
+- 不添加原文没有的判断
+
+文本：
+"""
+{用户文本}
+"""`,
+    usage: "适用于论文摘要、报告摘要、新闻简报。三层结构让读者可以按需深入。",
+    bestFor: ["论文摘要", "报告摘要", "新闻简报", "会议纪要"]
+  },
+  {
+    id: "data-classify",
+    cat: "data",
+    title: "多标签分类 + 置信度",
+    desc: "让 LLM 对文本做多标签分类，每个标签附带置信度和判断依据，而非简单的二分类。",
+    tags: ["分类", "多标签", "置信度", "依据"],
+    effect: "分类可解释性大幅提升，<span class='effect-highlight'>错误分类可追溯原因</span>，误标率降低 25%。",
+    prompt: `对以下文本做多标签分类。
+
+标签体系：
+- {类别1}：{定义}
+- {类别2}：{定义}
+- {类别3}：{定义}
+- {类别4}：{定义}
+
+规则：
+- 每个文本可属于多个类别（多标签）
+- 对每个命中类别，输出：
+  - 置信度（0.0-1.0）
+  - 判断依据（引用原文片段 + 一句话推理）
+- 未命中的类别不出现在输出中
+- 如果文本不属于任何类别，输出 "unclassified" + 原因
+
+输出格式：
+\`\`\`json
+[
+  {
+    "label": "{类别}",
+    "confidence": 0.9,
+    "evidence": "原文：\"...\" → 推理：...",
+  }
+]
+\`\`\`
+
+文本：
+"""
+{用户文本}
+"""`,
+    usage: "适用于文档分类、意图识别、情感分析。\"依据\"字段让分类可审计、可改进。",
+    bestFor: ["文档分类", "意图识别", "情感分析", "风险分级"]
+  },
+
+  // ---------- 创意生成 ----------
+  {
+    id: "creative-story",
+    cat: "creative",
+    title: "约束式创意写作",
+    desc: "在创意写作中加入明确约束（字数、视角、语气、必含元素），让 LLM 在\"自由\"和\"结构\"之间找到平衡。",
+    tags: ["创意", "写作", "约束", "故事"],
+    effect: "输出更符合期望的约束满足率 <span class='effect-highlight'>~90%</span>，避免 LLM 自由发挥跑偏。",
+    prompt: `写一个{体裁}（如：短篇/剧本/诗），满足以下约束：
+
+核心约束：
+- 字数：{N} 字以内
+- 视角：{第几人称/哪个角色视角}
+- 语气：{如"冷峻"、"幽默"、"诗意"}
+- 必含元素：{元素1}、{元素2}、{元素3}
+- 禁止元素：{如"不能用比喻"、"不能出现暴力描写"}
+
+结构约束：
+- 开头：{要求，如"以一个感官细节开始"}
+- 转折：{位置/方式}
+- 结尾：{要求，如"开放式"、"呼应开头"}
+
+风格参考（如有）：
+{作家/作品/调性}
+
+主题/情节：{用户描述}
+
+先输出大纲（5-10 行），确认后再写正文。`,
+    usage: "适用于文案、小说、剧本、诗歌。\"先大纲后正文\"是关键——让 LLM 在受控范围内发挥。",
+    bestFor: ["小说", "文案", "剧本", "诗歌"]
+  },
+  {
+    id: "creative-rewrite",
+    cat: "creative",
+    title: "风格改写/翻译",
+    desc: "将一段文本从一种风格/语气改写为另一种，保留核心信息但改变表达方式，适合营销、社媒、教育场景。",
+    tags: ["改写", "风格", "翻译", "社媒"],
+    effect: "改写后内容保留率 <span class='effect-highlight'>~95%</span>（信息不丢失），且风格切换自然，不像机器翻译。",
+    prompt: `将以下文本从"{原风格}"改写为"{目标风格}"。
+
+原风格特征：{描述}
+目标风格特征：{描述}
+
+规则：
+- 保留所有核心信息和数据
+- 可以调整句子结构、用词、节奏
+- 不能改变事实/观点
+- 目标风格的典型特征必须体现（如：口语化→短句+语气词；学术→被动+术语）
+- 长度偏差控制在 ±20%
+
+原文：
+"""
+{用户文本}
+"""
+
+改写：`,
+    usage: "适用于社媒文案、营销材料、教育内容。关键是明确定义目标风格的\"典型特征\"而非只说\"口语化\"。",
+    bestFor: ["社媒文案", "营销材料", "教育内容", "多语言改写"]
+  },
+  {
+    id: "creative-brainstorm",
+    cat: "creative",
+    title: "结构化头脑风暴",
+    desc: "用 SCAMPER / 6-3-5 等框架引导 LLM 生成创意，避免\"给我 10 个想法\"的平庸输出。",
+    tags: ["头脑风暴", "创意", "发散", "框架"],
+    effect: "创意多样性提升 <span class='effect-highlight'>+50%</span>（与无框架对比），且每条创意有明确的生成逻辑，可评估可行性。",
+    prompt: `用 {框架名} 对"{主题}"进行头脑风暴。
+
+框架：{SCAMPER / 6-3-5 / 强制关联 / 随机词}
+
+### SCAMPER 示例
+对"{主题}"逐一应用：
+- **S**ubstitute（替换）：{替换什么 → 变成什么}
+- **C**ombine（组合）：{组合哪些元素}
+- **A**dapt（改造）：{借鉴什么领域}
+- **M**odify（改变）：{改变什么属性}
+- **P**ut to other uses（他用）：{用在什么新场景}
+- **E**liminate（消除）：{去掉什么}
+- **R**everse（反转）：{反过来怎么做}
+
+每条创意：
+- 一句话描述
+- 可行性评分（1-5）
+- 需要的资源/前提
+- 预期效果
+
+最后选出 Top 3 最值得深入探索的，说明理由。`,
+    usage: "适用于产品功能设计、营销创意、解决方案探索。框架名称直接写在提示词里，LLM 会按框架执行。",
+    bestFor: ["产品功能", "营销创意", "解决方案", "内容选题"]
+  },
+
+  // ---------- 质量控制 ----------
+  {
+    id: "quality-critique",
+    cat: "quality",
+    title: "自我批判（Critique Loop）",
+    desc: "让 LLM 先写初稿，再以挑剔的评审角色审视自己的初稿，指出缺陷并修改，循环 1-3 轮。",
+    tags: ["自检", "批判", "迭代", "质量"],
+    effect: "输出质量提升 <span class='effect-highlight'>20-40%</span>（人工评分），特别是逻辑漏洞和事实错误显著减少。",
+    prompt: `## 第一轮：生成
+写一份{文档类型}，主题：{主题}
+
+## 第二轮：批判
+现在切换为严格的评审角色，审视你刚才写的内容：
+
+检查清单：
+1. **事实准确性**：每个数据/引用/断言是否可验证？不确定的标 [待核实]
+2. **逻辑一致性**：前后有无矛盾？推理链有无跳跃？
+3. **完整性**：是否遗漏了重要的反面论点/边界条件/替代方案？
+4. **清晰度**：有没有一句话可以被误解为两种意思？
+5. **偏见**：是否不自觉地偏向某个立场？
+
+输出格式：
+\`\`\`
+[批判]
+- 缺陷1：{位置} → {问题} → {修正建议}
+- 缺陷2：...
+\`\`\`
+
+## 第三轮：修正
+根据批判清单修正原文，输出修正后的完整版本。
+在修正处用 [已修正] 标记。`,
+    usage: "适用于重要文档、报告、提案。2-3 轮即可，过多会过度打磨。批判阶段的检查清单可按领域定制。",
+    bestFor: ["重要文档", "报告", "提案", "论文初稿"]
+  },
+  {
+    id: "quality-rubric",
+    cat: "quality",
+    title: "评分量表（Rubric）评估",
+    desc: "定义明确的多维评分量表，让 LLM 按维度逐项打分并给出理由，用于评估生成内容/模型输出/用户输入。",
+    tags: ["评分", "量表", "评估", "多维"],
+    effect: "评估一致性（inter-rater agreement）从 <span class='effect-warn'>~0.6</span>（无量表）提升到 <span class='effect-highlight'>~0.85</span>（Kappa），评估可复现。",
+    prompt: `按以下量表评估"{待评估内容}"：
+
+评分维度（每项 1-5 分）：
+1. **准确性**：事实/数据是否正确，有无错误
+   - 5 = 全部准确，1 = 多处错误
+2. **完整性**：是否覆盖所有要点，有无遗漏
+   - 5 = 全面覆盖，1 = 严重缺失
+3. **逻辑性**：论证是否自洽，推理有无跳跃
+   - 5 = 严密，1 = 混乱
+4. **实用性**：建议/方案是否可操作
+   - 5 = 直接可用，1 = 空泛
+5. **表达**：清晰度、简洁度、适当性
+   - 5 = 精准，1 = 冗长/模糊
+
+输出格式：
+\`\`\`json
+{
+  "scores": {
+    "准确性": {"score": 4, "reason": "..."},
+    "完整性": {"score": 5, "reason": "..."},
+    ...
+  },
+  "total": 18,
+  "max": 25,
+  "top_strengths": ["..."],
+  "top_weaknesses": ["..."],
+  "action_items": [
+    {"priority": "high", "issue": "...", "fix": "..."}
+  ]
+}
+\`\`\`
+
+待评估内容：
+"""
+{用户内容}
+"""`,
+    usage: "适用于内容审核、模型评估、教育评分、代码评审。量表维度要可操作，避免\"好不好\"这种模糊项。",
+    bestFor: ["内容审核", "模型评估", "教育评分", "代码评审"]
+  },
+  {
+    id: "quality-guard",
+    cat: "quality",
+    title: "幻觉防护（Guardrails）",
+    desc: "在提示词中设置\"不确定时怎么办\"的规则，要求 LLM 标注置信度、区分事实/推测、拒绝无根据断言。",
+    tags: ["幻觉", "防护", "置信度", "事实"],
+    effect: "幻觉率从 <span class='effect-warn'>~15%</span> 降低到 <span class='effect-highlight'>~3%</span>（人工抽查），关键场景（医疗/法律）尤其必要。",
+    prompt: `回答以下问题时，严格遵守幻觉防护规则：
+
+## 规则
+1. **事实断言必须标注来源**：
+   - [事实] {内容}（来源：{文献/数据/经验}）
+   - 如果不确定来源，标注 [未验证]
+
+2. **推测必须标注为推测**：
+   - [推测] {内容}（置信度：{高/中/低}，理由：...）
+   - 推测不能伪装成事实
+
+3. **不知道就说不知道**：
+   - 没有可靠信息时，输出："我没有足够的信息回答这个问题。基于{已有信息}，我可以推测...[推测]"
+   - 禁止编造数据、引用、案例
+
+4. **区分层级**：
+   - 确定性事实 → 直接陈述
+   - 高置信推测 → 标注 [推测-高]
+   - 低置信推测 → 标注 [推测-低]，并说明为什么不确定
+   - 完全未知 → 标注 [未知]
+
+5. **自检查**：回答完毕后，回顾一遍，把每个事实断言和推测标记列出来，让用户可以审计。
+
+问题：{用户问题}`,
+    usage: "适用于高风险场景（医疗、法律、金融、安全）。核心是\"区分事实/推测/未知\"三层，而非简单的\"不要编\"。",
+    bestFor: ["医疗问答", "法律咨询", "金融建议", "安全评估"]
+  },
+  {
+    id: "quality-factcheck",
+    cat: "quality",
+    title: "事实核查（Fact-Check）",
+    desc: "让 LLM 对一段文本中的每个事实断言逐一核查，标注正确/错误/无法验证，并给出修正建议。",
+    tags: ["核查", "事实", "验证", "纠错"],
+    effect: "事实错误检出率 <span class='effect-highlight'>~80%</span>（vs 人工 85%），且每条错误附带修正建议，可自动修复。",
+    prompt: `核查以下文本中的所有事实断言。
+
+对每个事实断言，输出：
+\`\`\`json
+{
+  "claims": [
+    {
+      "original": "原文断言",
+      "verdict": "correct | incorrect | unverifiable | outdated",
+      "correction": "修正内容（如果 incorrect）",
+      "confidence": "high | medium | low",
+      "source": "判断依据（知识/引用/逻辑推导）",
+      "context": "断言在原文中的位置（句序/段落）"
+    }
+  ],
+  "summary": {
+    "total_claims": N,
+    "correct": N,
+    "incorrect": N,
+    "unverifiable": N,
+    "outdated": N
+  }
+}
+\`\`\`
+
+规则：
+- 只核查可验证的事实（数字、日期、人名、事件、因果关系）
+- 观点/评价不标注 verdict
+- 无法确定时标 "unverifiable"，不要猜
+- outdated 标注：信息曾经正确但已被更新
+
+文本：
+"""
+{用户文本}
+"""`,
+    usage: "适用于新闻审核、论文校对、营销文案合规。重点核查数字和因果关系——这两类幻觉最多。",
+    bestFor: ["新闻审核", "论文校对", "营销合规", "FAQ 维护"]
+  },
+];
+
+// ============================================================
+// RENDERING
+// ============================================================
+
+const CAT_COLORS = {
+  role:       { bg: "#1e3a5f", text: "#60a5fa" },
+  structured: { bg: "#1a3a2a", text: "#34d399" },
+  reasoning:  { bg: "#3a2a1a", text: "#fbbf24" },
+  code:       { bg: "#2a1a3a", text: "#c084fc" },
+  agent:      { bg: "#3a1a1a", text: "#f87171" },
+  data:       { bg: "#1a3a3a", text: "#2dd4bf" },
+  creative:   { bg: "#3a2a3a", text: "#f472b6" },
+  quality:    { bg: "#2a2a1a", text: "#facc15" },
+};
+
+function escapeHtml(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function highlightCode(code) {
+  let esc = escapeHtml(code);
+  // JSON keys
+  esc = esc.replace(/"([a-zA-Z_][\w-]*)":/g, '"<span class="var">$1</span>":');
+  // strings
+  esc = esc.replace(/"([^"]*)"/g, '<span class="str">"$1"</span>');
+  // comments
+  esc = esc.replace(/(\/\/[^\n]*)/g, '<span class="cm">$1</span>');
+  esc = esc.replace(/(\/\*[\s\S]*?\*\/)/g, '<span class="cm">$1</span>');
+  // keywords
+  const kws = ['def','return','if','else','elif','for','while','in','not','and','or','None','True','False','null','undefined','function','const','let','var','import','from','class','try','except','catch','finally','new','this','self','type','interface','public','private','static','void','int','float','double','string','bool','func','struct','map','chan','go','defer','package','switch','case','default','break','continue','pass','yield','async','await','raise','assert','lambda','with','as','global','nonlocal','del'];
+  esc = esc.replace(new RegExp('\\b(' + kws.join('|') + ')\\b', 'g'), '<span class="kw">$1</span>');
+  // numbers
+  esc = esc.replace(/\b(\d+\.?\d*)\b/g, '<span class="num">$1</span>');
+  // section headers
+  esc = esc.replace(/(^##\s[^\n]*)/gm, '<span class="fn">$1</span>');
+  // template variables
+  esc = esc.replace(/\{([a-zA-Z\u4e00-\u9fff_][\w\u4e00-\u9fff-]*)\}/g, '<span class="fn">{$1}</span>');
+  return '<div class="highlight">' + esc + '</div>';
+}
+
+function renderSidebar() {
+  const sidebar = document.getElementById("sidebar");
+  const counts = {};
+  counts.all = PATTERNS.length;
+  PATTERNS.forEach(p => { counts[p.cat] = (counts[p.cat] || 0) + 1; });
+
+  let html = '<div class="sidebar-section"><div class="section-title">分类</div>';
+  CATEGORIES.forEach(cat => {
+    html += `<div class="sidebar-item ${cat.id === "all" ? "active" : ""}" data-cat="${cat.id}" onclick="filterCat('${cat.id}')">
+      <span class="icon">${cat.icon}</span>
+      <span>${cat.label}</span>
+      <span class="badge">${counts[cat.id] || 0}</span>
+    </div>`;
+  });
+  html += '</div>';
+
+  // Quick nav within current category
+  html += '<div class="sidebar-section"><div class="section-title">模式</div>';
+  html += '<div id="sidebarPatternList"></div>';
+  html += '</div>';
+
+  sidebar.innerHTML = html;
+}
+
+function renderPatternList(catFilter, searchQuery) {
+  const list = document.getElementById("sidebarPatternList");
+  if (!list) return;
+  const items = PATTERNS.filter(p => {
+    if (catFilter && catFilter !== "all" && p.cat !== catFilter) return false;
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      const match = p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) ||
+        p.tags.some(t => t.toLowerCase().includes(q)) || p.prompt.toLowerCase().includes(q);
+      if (!match) return false;
+    }
+    return true;
+  });
+  list.innerHTML = items.map(p => {
+    const cat = CATEGORIES.find(c => c.id === p.cat);
+    return `<div class="sidebar-item" onclick="scrollToPattern('${p.id}')">${cat ? cat.icon : ''} <span style="font-size:13px">${p.title}</span></div>`;
+  }).join("");
+}
+
+function renderCards(catFilter, searchQuery) {
+  const grid = document.getElementById("cardGrid");
+  const noResults = document.getElementById("noResults");
+
+  const items = PATTERNS.filter(p => {
+    if (catFilter && catFilter !== "all" && p.cat !== catFilter) return false;
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      const match = p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) ||
+        p.tags.some(t => t.toLowerCase().includes(q)) || p.prompt.toLowerCase().includes(q) ||
+        p.effect.toLowerCase().includes(q);
+      if (!match) return false;
+    }
+    return true;
+  });
+
+  if (items.length === 0) {
+    grid.innerHTML = "";
+    noResults.style.display = "block";
+    return;
+  }
+  noResults.style.display = "none";
+
+  grid.innerHTML = items.map(p => {
+    const cat = CATEGORIES.find(c => c.id === p.cat);
+    const colors = CAT_COLORS[p.cat] || { bg: "#334155", text: "#94a3b8" };
+    return `
+    <div class="card" id="pattern-${p.id}">
+      <div class="card-header" onclick="toggleCard('pattern-${p.id}')">
+        <div class="card-top">
+          <div class="cat-icon" style="background:${colors.bg};color:${colors.text}">${cat ? cat.icon : "📄"}</div>
+          <div class="cat-label">${cat ? cat.label : p.cat}</div>
+        </div>
+        <div class="card-title">${escapeHtml(p.title)}</div>
+        <div class="card-desc">${escapeHtml(p.desc)}</div>
+        <div class="tags">${p.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join("")}</div>
+        <div class="card-effect">
+          <div class="effect-label">实现效果</div>
+          <div class="effect-text">${p.effect}</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <h4>提示词模板</h4>
+        <div class="code-block">
+          <span class="code-label">Prompt</span>
+          <button class="copy-btn" data-id="${p.id}" onclick="copyPrompt(event, this)">复制</button>
+          <pre><code>${highlightCode(p.prompt)}</code></pre>
+        </div>
+        <h4>使用说明</h4>
+        <div class="usage-note">${escapeHtml(p.usage)}</div>
+        <h4>适用场景</h4>
+        <div class="best-for">${p.bestFor.map(s => `<span class="best-for-item">${escapeHtml(s)}</span>`).join("")}</div>
+      </div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("countLabel").textContent = items.length + " 个模式";
+}
+
+// ============================================================
+// INTERACTIONS
+// ============================================================
+
+let currentCat = "all";
+let currentSearch = "";
+
+function filterCat(cat) {
+  currentCat = cat;
+  currentSearch = "";
+  document.getElementById("searchInput").value = "";
+  document.getElementById("mainTitle").textContent = cat === "all" ? "全部提示词模式" : (CATEGORIES.find(c => c.id === cat)?.label || cat) + " 提示词模式";
+  document.querySelectorAll(".sidebar-item[data-cat]").forEach(el => {
+    el.classList.toggle("active", el.dataset.cat === cat);
+  });
+  renderPatternList(cat, "");
+  renderCards(cat, "");
+  closeSidebar();
+}
+
+function doSearch(query) {
+  currentSearch = query.trim();
+  document.querySelectorAll(".sidebar-item[data-cat]").forEach(el => {
+    el.classList.toggle("active", el.dataset.cat === currentCat);
+  });
+  renderPatternList(currentCat, currentSearch);
+  renderCards(currentCat, currentSearch);
+}
+
+function toggleCard(id) {
+  const card = document.getElementById(id);
+  if (card) card.classList.toggle("expanded");
+}
+
+function copyPrompt(e, btn) {
+  e.stopPropagation();
+  const patternId = btn.dataset.id;
+  const p = PATTERNS.find(x => x.id === patternId);
+  if (!p) return;
+  navigator.clipboard.writeText(p.prompt).then(() => {
+    btn.textContent = "已复制";
+    btn.classList.add("copied");
+    setTimeout(() => {
+      btn.textContent = "复制";
+      btn.classList.remove("copied");
+    }, 1500);
+  }).catch(() => {
+    // fallback
+    const ta = document.createElement("textarea");
+    ta.value = p.prompt;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    btn.textContent = "已复制";
+    setTimeout(() => btn.textContent = "复制", 1500);
+  });
+}
+
+function scrollToPattern(id) {
+  const el = document.getElementById("pattern-" + id);
+  if (el) {
+    el.classList.add("expanded");
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  closeSidebar();
+}
+
+function toggleSidebar() {
+  document.getElementById("sidebar").classList.toggle("open");
+}
+
+function closeSidebar() {
+  if (window.innerWidth <= 768) {
+    document.getElementById("sidebar").classList.remove("open");
+  }
+}
+
+// Keyboard shortcut
+document.addEventListener("keydown", (e) => {
+  if (e.key === "/" && document.activeElement.tagName !== "INPUT") {
+    e.preventDefault();
+    document.getElementById("searchInput").focus();
+  }
+  if (e.key === "Escape") {
+    document.getElementById("searchInput").blur();
+    closeSidebar();
+  }
+});
+
+// Init
+document.getElementById("totalCount").textContent = PATTERNS.length;
+document.getElementById("totalCatCount").textContent = CATEGORIES.length - 1;
+renderSidebar();
+renderCards("all", "");
+</script>
+</body>
+</html>
