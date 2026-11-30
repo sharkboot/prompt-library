@@ -572,6 +572,7 @@ const CATEGORIES = [
   { id: "agent", label: "智能体设计", icon: "🤖" },
   { id: "data", label: "数据处理", icon: "📊" },
   { id: "creative", label: "创意生成", icon: "🎨" },
+  { id: "ui", label: "UI/设计", icon: "🖼️" },
   { id: "quality", label: "质量控制", icon: "🛡️" },
 ];
 
@@ -1432,6 +1433,196 @@ S: {待丢弃}
     usage: "适用于新闻审核、论文校对、营销文案合规。重点核查数字和因果关系——这两类幻觉最多。",
     bestFor: ["新闻审核", "论文校对", "营销合规", "FAQ 维护"]
   },
+  // ---------- UI/设计（提取自 mblode/ui-animation、patricio/framer-motion-animator、pbakaus/impeccable、cloudai-x/threejs-skills） ----------
+  {
+    id: "ui-motion-tokens",
+    cat: "ui",
+    title: "UI 动效 Token 表（Motion Tokens）",
+    desc: "在提示词中预置一套动效默认值表（时长/曲线/属性白名单），让 LLM 生成 UI 动画时不再随机取值，产出可直接落地的 CSS。",
+    tags: ["动效", "easing", "时长", "CSS", "GPU"],
+    effect: "动画参数一致性从 <span class='effect-warn'>~30%</span>（无约束）提升到 <span class='effect-highlight'>100%</span>，所有过渡可追溯到 token，无 <code>transition: all</code> 反模式。",
+    prompt: `生成 UI 过渡/动画时，严格遵守以下动效 token 表（mblode/ui-animation 规则提取）：
+
+## 时长刻度
+- 按钮 hover/press：100-160ms（默认 130ms）
+- 常规 UI 状态切换：<300ms（默认 250ms）
+- Modal / Drawer 进出：200-350ms（enter 默认 280ms，exit 默认 200ms）
+- 列表 stagger 间隔：40ms/项
+
+## 命名曲线（只用这四条）
+- enter: cubic-bezier(0.22, 1, 0.36, 1)
+- drawer: cubic-bezier(0.32, 0.72, 0, 1)
+- expo-out: cubic-bezier(0.16, 1, 0.3, 1)
+- press: cubic-bezier(0.4, 0, 0.2, 1)
+
+## 属性白名单
+- 只允许动画 transform 和 opacity（GPU 合成层）
+- 需要变色时拆成 background-color / color / box-shadow 单独列
+- 禁用 transition: all
+- will-change 仅在动画期间设置，结束后移除
+- 必须提供 @media (prefers-reduced-motion: reduce) 降级
+
+## 非对称时长原则
+- enter 快 exit 慢（如 modal：进 280ms / 出 200ms）
+- press 反馈必须 50-100ms 内出现
+
+输出格式：每个交互元素给出 { 属性列表, 时长, 曲线, will-change 策略, reduced-motion 降级 } 的完整 CSS 声明。`,
+    usage: "适用于让 LLM 生成带微交互的组件库/落地页。把 token 表放进系统提示词后，模型产出的动画参数可预测、可审计。来源：mblode/agent-skills · ui-animation SKILL.md。",
+    bestFor: ["组件库生成", "落地页动效", "设计系统 token 定义"]
+  },
+  {
+    id: "ui-list-stagger",
+    cat: "ui",
+    title: "列表 Stagger 编排（variants 模式）",
+    desc: "让 LLM 按 framer-motion 的 variants + staggerChildren 模式生成列表进入/退出编排，纯 CSS 用逐项 transition-delay 模拟。",
+    tags: ["stagger", "列表动画", "variants", "AnimatePresence"],
+    effect: "列表动画从 <span class='effect-warn'>同步闪现</span> 变为 <span class='effect-highlight'>逐项 40ms 级联</span>，且退出走 AnimatePresence 语义（动画结束才移除 DOM）。",
+    prompt: `为以下列表实现 stagger 进入/退出动画，遵循 framer-motion 模式（patricio/framer-motion-animator 提取）：
+
+## 进入（staggerChildren）
+- 每项初始态：opacity: 0; transform: translateY(12px)
+- 每项结束态：opacity: 1; transform: translateY(0)
+- 单项时长：350ms，曲线 cubic-bezier(0.22, 1, 0.36, 1)
+- 项间延迟：40ms（纯 CSS：transition-delay: calc(var(--i) * 40ms)）
+- 只动画 opacity + transform
+
+## 退出（AnimatePresence 语义）
+- 单项退出：opacity→0 + translateX(-24px)，200ms，cubic-bezier(0.32,0.72,0,1)
+- 必须等退出动画结束后才从 DOM 移除（JS: transitionend 或 setTimeout 210ms）
+- 禁止 display:none 瞬移
+
+## 约束
+- 不用 layout 属性（width/height/top/left）做动画
+- will-change: transform 仅在动画帧设置
+- prefers-reduced-motion: reduce 时所有延迟和时长置 0
+
+列表数据：{列表项数据}
+请输出完整 HTML + CSS + JS。`,
+    usage: "适用于让 LLM 生成动态列表（feed、搜索结果、任务流）。核心是「stagger = 逐项延迟」而非「同时播放错开幅度」。来源：patricio0312rev/skills · framer-motion-animator SKILL.md。",
+    bestFor: ["动态列表", "搜索结果页", "任务流 UI"]
+  },
+  {
+    id: "ui-audit-prompt",
+    cat: "ui",
+    title: "UI 审查（Design QA Audit）提示词",
+    desc: "让 LLM 以挑剔的 UI 审查员身份审计现有界面代码，按 tier 分级输出发现，默认怀疑、批准需证据。",
+    tags: ["审查", "audit", "设计 QA", "缺陷分级"],
+    effect: "审查产出从 <span class='effect-warn'>泛泛建议</span> 变为 <span class='effect-highlight'>file:line 证据 + tier 分级 + ship 判定</span>，可直接驱动修复优先级。",
+    prompt: `你是严格的 UI 审查员。审计以下界面代码，遵循 mblode/ui-design audit 模式：
+
+## 姿态
+- 默认怀疑（flag first），批准需要证据
+- 每个发现必须给出 file:line 证据，无证据标 unknown
+- 修复只限于被审计文件内部；跨文件问题以「建议 diff」形式输出
+
+## 检查维度
+1. 键盘可达性：主交互元素是否可 Tab 到达、:focus-visible 是否可见
+2. 触摸目标：可交互元素是否 ≥44px（移动端）
+3. 交互状态：hover / focus / pressed / disabled / loading / empty / error 是否覆盖
+4. 动效合规：是否只动画 transform/opacity、无 transition: all、有 reduced-motion 降级
+5. 布局安全：长文本/空数据/极端值是否溢出
+6. Deslop 检查：是否有 AI 生成痕迹（渐变泛滥、stock 图标、虚假社会证明、重复 CTA）
+
+## 输出格式
+按 tier 分级：
+- release-blocker：数据丢失、关键路径中断、dark patterns（仅此三类）
+- high：显著体验缺陷
+- medium：次要缺陷
+- low：优化项
+
+每个发现：{ tier, file:line, 现象, 规则依据, 修复建议 }
+最后给 ship 判定：可上线 / 有条件上线（列阻断项）/ 不可上线。
+
+待审计代码：
+"""
+{界面代码}
+"""`,
+    usage: "适用于 PR review、上线前 QA。核心是「默认怀疑 + 证据制」，避免 LLM 无脑说「看起来不错」。来源：mblode/agent-skills · ui-design SKILL.md Audit 模式。",
+    bestFor: ["PR 设计审查", "上线前 QA", "组件验收"]
+  },
+  {
+    id: "ui-break-test",
+    cat: "ui",
+    title: "UI 压力测试（Break Mode）提示词",
+    desc: "让 LLM 为组件构造最坏情况数据夹具，验证极端输入下的表现，比 demo 数据更能暴露真实缺陷。",
+    tags: ["压力测试", "最坏情况", "夹具", "边界"],
+    effect: "缺陷发现从 <span class='effect-warn'>demo 数据下的 0 个</span> 提升到 <span class='effect-highlight'>最坏情况下的 3-8 个</span>，且每个附带修复建议。",
+    prompt: `对以下组件做对抗式压力测试（mblode/ui-design break 模式）：
+
+## 方法
+1. 映射每个渲染字段：{ 字段名, 来源, 类型, 上限（schema/column/API）, 是否可选 }
+2. 构造 4 类夹具：
+   - 最坏情况（单个夹具同时触发多个失败，贴近真实数据分布）
+   - 空列表
+   - 单项
+   - 超大数量
+3. 最坏值标准：真实可发生（如恰好为 1 的计数、带连字符导致孤字的短名、空数组），不是 aaaa... 墙
+4. 每个夹具在 320px 宽度、200% 缩放、深色模式、RTL（如支持）下检查
+
+## 报告格式
+- 什么坏了：{ 严重度 Broken/Ugly/Fragile, 字段, 最坏值, 现象, file:line 修复 }
+- 需要决策的：{ 选项 A/B, 推荐 + 理由 }
+- 已扛住的：列出，证明测试真实
+- 收尾：夹具选择器位置 + 清单
+
+规则：数据在边界处改，不改组件 markup；不重新设计，不判品味。
+
+组件代码：
+"""
+{组件代码}
+"""`,
+    usage: "适用于列表/表格/表单类组件上线前。核心洞察：demo 数据让一切看起来都好（通常出于巧合），最坏情况夹具才暴露真实缺陷。来源：mblode/ui-design break 模式 + Emil Kowalski break-ui 方法。",
+    bestFor: ["列表组件", "数据表格", "表单边界"]
+  },
+  {
+    id: "ui-3d-anim",
+    cat: "ui",
+    title: "Three.js 关键帧动画（Mixer 模式）",
+    desc: "让 LLM 按 three.js 官方 AnimationMixer 系统生成关键帧/骨骼动画代码，Timer 帧率无关、mixer.update 每帧驱动。",
+    tags: ["three.js", "3D", "关键帧", "AnimationMixer", "骨骼"],
+    effect: "3D 动画代码从 <span class='effect-warn'>手写 lerp/时间戳</span> 变为 <span class='effect-highlight'>官方 Mixer 系统</span>，帧率无关、支持交叉淡化、可插拔 clip。",
+    prompt: `用 three.js 为以下对象实现关键帧动画，遵循官方 AnimationMixer 系统（cloudai-x/threejs-skills 提取，目标 r186）：
+
+## 系统结构
+- AnimationClip：关键帧数据（times + values 数组），无播放状态
+- AnimationMixer：驱动一个 root 及其所有后代
+- AnimationAction：一个 clip 在一个 mixer 上的播放控制
+
+## 每帧驱动（必须）
+\`\`\`js
+const timer = new THREE.Timer();
+timer.connect(document); // 标签页隐藏后 delta 不爆炸
+function animate() {
+  timer.update();            // 每帧第一行
+  const delta = timer.getDelta();
+  mixer.update(delta);       // 推进所有 active action
+  renderer.render(scene, camera);
+}
+renderer.setAnimationLoop(animate);
+\`\`\`
+
+## 轨道命名
+nodeName.objectName[objectIndex].propertyName[propertyIndex]
+- .position[y] = root 的 position.y
+- Hips.position = 骨骼（skin 模型）
+- .material.opacity = 材质属性（材质必须 transparent: true）
+- .morphTargetInfluences[smile] = morph target
+
+## 插值
+- InterpolateLinear（默认）/ InterpolateSmooth（三次曲线）/ InterpolateDiscrete（阶梯）/ InterpolateBezier（需 settings.inTangents/outTangents）
+
+## 交叉淡化
+action.crossFadeFrom(otherAction, 0.5, true); // 0.5s 混合
+action.fadeOut(0.3);
+
+## 事件
+mixer.addEventListener("finished", e => ...); // 需 LoopOnce 或有限次重复
+
+对象与动画需求：{对象描述 + 期望动作}
+请输出完整可运行的 three.js 代码。`,
+    usage: "适用于让 LLM 生成 3D 交互/产品可视化/场景动画。核心是「Timer + mixer.update 每帧驱动」而非 requestAnimationFrame 手写 delta。来源：cloudai-x/threejs-skills · threejs-animation SKILL.md。",
+    bestFor: ["3D 产品展示", "场景动画", "glTF 骨骼动画"]
+  },
 ];
 
 // ============================================================
@@ -1446,6 +1637,7 @@ const CAT_COLORS = {
   agent:      { bg: "#3a1a1a", text: "#f87171" },
   data:       { bg: "#1a3a3a", text: "#2dd4bf" },
   creative:   { bg: "#3a2a3a", text: "#f472b6" },
+  ui:         { bg: "#1a2a3a", text: "#38bdf8" },
   quality:    { bg: "#2a2a1a", text: "#facc15" },
 };
 

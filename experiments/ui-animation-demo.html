@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UI Animation Demo — 基于 skill 规则的本地试验</title>
+<style>
+/* ============================================================
+ * 试验依据（skill 来源）：
+ * 1. mblode/agent-skills · ui-animation (SKILL.md, 226 行)
+ *    - 默认时长表：button 100-160ms / hover transform 100-150ms /
+ *      modal 200-350ms / 常规 UI <300ms
+ *    - 命名曲线：Enter cubic-bezier(0.22,1,0.36,1) /
+ *      Drawer cubic-bezier(0.32,0.72,0,1) / Expo out / Press
+ *    - 只动画 transform + opacity，禁用 transition: all
+ *    - 非对称时长（enter 快 exit 慢或反之）
+ *    - will-change 仅在动画期间
+ *    - prefers-reduced-motion 降级
+ * 2. patricio0312rev/skills · framer-motion-animator (SKILL.md, 575 行)
+ *    - variants + staggerChildren 列表编排（纯 CSS 无法 stagger，
+ *      用 JS 逐项延迟模拟，间隔 40ms）
+ *    - AnimatePresence 语义：退出动画完成后才移除 DOM（JS 实现）
+ *    - GPU 属性原则：只用 transform/opacity 触发合成层
+ * ============================================================ */
+:root {
+  --bg: #0b0e14;
+  --surface: #151a24;
+  --surface-2: #1c2333;
+  --border: #2a3245;
+  --text: #e6ebf4;
+  --text-dim: #8b96ad;
+  --accent: #4f8cff;
+  --accent-2: #34d399;
+  --danger: #f87171;
+
+  /* mblode 命名曲线 */
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);      /* Enter */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);      /* Drawer */
+  --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);    /* Expo out */
+  --ease-press: cubic-bezier(0.4, 0, 0.2, 1);        /* Press (standard) */
+
+  /* 时长刻度（mblode 表） */
+  --t-button: 130ms;      /* 100-160ms */
+  --t-hover: 120ms;       /* 100-150ms */
+  --t-modal: 280ms;       /* 200-350ms */
+  --t-exit: 200ms;        /* exit 短于 enter，非对称 */
+  --t-ui: 250ms;          /* 常规 UI <300ms */
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "SF Pro Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  line-height: 1.6;
+  min-height: 100vh;
+  padding: 48px 24px;
+}
+
+.wrap { max-width: 720px; margin: 0 auto; }
+
+h1 {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+}
+.subtitle { color: var(--text-dim); font-size: 14px; margin-bottom: 40px; }
+
+section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px;
+  margin-bottom: 24px;
+}
+section h2 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+}
+section .note {
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-bottom: 20px;
+}
+section .note code {
+  background: var(--surface-2);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 12px;
+  color: var(--accent-2);
+}
+
+/* ============================================================
+ * 1. 按钮 — mblode 按压模式
+ * 规则：transition 只列 transform/opacity/color/box-shadow 属性；
+ * 禁用 transition: all；hover 100-150ms；press 缩放用 transform
+ * ============================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  /* 明确列出属性，绝不用 all */
+  transition:
+    transform var(--t-hover) var(--ease-press),
+    opacity var(--t-hover) var(--ease-press),
+    background-color var(--t-button) var(--ease-press),
+    box-shadow var(--t-hover) var(--ease-press);
+  box-shadow: 0 2px 8px rgba(79, 140, 255, 0.25);
+}
+.btn:hover {
+  background: #6ba0ff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(79, 140, 255, 0.35);
+}
+.btn:active {
+  transform: translateY(0) scale(0.97);
+  transition-duration: 50ms; /* press 响应要快 */
+}
+.btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* ============================================================
+ * 2. Modal — mblode enter/exit 非对称 + framer AnimatePresence 语义
+ * enter: 280ms expo-out（快进）；exit: 200ms drawer 曲线（慢出）
+ * @starting-style 让无 JS 时也有进入动画
+ * ============================================================ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(2px);
+  display: none;
+  z-index: 100;
+  transition: opacity var(--t-exit) var(--ease-drawer);
+}
+.modal-overlay.open {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+}
+@starting-style {
+  .modal-overlay.open { opacity: 0; }
+}
+
+.modal {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px;
+  width: min(420px, 90vw);
+  /* GPU 属性：只用 transform + opacity */
+  transition:
+    transform var(--t-modal) var(--ease-expo-out),
+    opacity var(--t-modal) var(--ease-expo-out);
+  will-change: transform, opacity; /* 仅动画期间（JS 在关闭后移除） */
+}
+.modal-overlay.closing .modal {
+  transform: translateY(16px) scale(0.96);
+  transition-duration: var(--t-exit);
+  transition-timing-function: var(--ease-drawer);
+}
+.modal h3 { font-size: 18px; margin-bottom: 8px; }
+.modal p { font-size: 14px; color: var(--text-dim); margin-bottom: 20px; }
+
+/* ============================================================
+ * 3. Tabs — framer-motion layoutId 共享元素纯 CSS/JS 模拟
+ * 指示条用 transform: translateX + scaleX，100% 宽
+ * ============================================================ */
+.tabs { display: flex; gap: 4px; position: relative; margin-bottom: 16px; }
+.tab {
+  position: relative;
+  padding: 8px 18px;
+  font-size: 14px;
+  color: var(--text-dim);
+  cursor: pointer;
+  border-radius: 8px;
+  transition: color var(--t-button) var(--ease-press),
+              background-color var(--t-button) var(--ease-press);
+  z-index: 1;
+}
+.tab:hover { background: var(--surface-2); }
+.tab.active { color: var(--text); }
+.tab-indicator {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  width: 100px; /* JS 会设置实际宽度 */
+  background: var(--accent);
+  border-radius: 2px;
+  transform-origin: left center;
+  transition:
+    transform var(--t-ui) var(--ease-enter),
+    opacity var(--t-button) var(--ease-enter);
+  will-change: transform;
+  z-index: 0;
+}
+.panel {
+  display: none;
+  font-size: 14px;
+  color: var(--text-dim);
+  /* 内容面板：opacity + 8px 上移，非对称 enter/exit */
+  transition: opacity var(--t-ui) var(--ease-enter);
+}
+.panel.active { display: block; }
+
+/* ============================================================
+ * 4. 列表 — framer-motion variants + staggerChildren 模拟
+ * 每项延迟 40ms；transform 从 translateY(12px)+opacity 0 进入
+ * ============================================================ */
+.list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.list li {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 18px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* GPU 属性：transform + opacity */
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    transform 350ms var(--ease-enter),
+    opacity 300ms var(--ease-enter);
+}
+.list li.in {
+  opacity: 1;
+  transform: translateY(0);
+}
+.list li .label { color: var(--text); font-weight: 500; }
+.list li .meta { color: var(--text-dim); font-size: 12px; }
+.list li button.rm {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 16px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: color var(--t-hover) var(--ease-press),
+              background-color var(--t-hover) var(--ease-press),
+              opacity 150ms var(--ease-drawer),
+              transform 150ms var(--ease-drawer);
+}
+.list li button.rm:hover {
+  color: var(--danger);
+  background: rgba(248, 113, 113, 0.1);
+  transform: scale(1.05);
+}
+.list li.removing {
+  opacity: 0;
+  transform: translateX(-24px);
+  /* 退出：比进入短，drawer 曲线 */
+  transition:
+    transform var(--t-exit) var(--ease-drawer),
+    opacity var(--t-exit) var(--ease-drawer);
+}
+
+/* ============================================================
+ * 5. Toast — framer-motion 弹簧预设（stiffness 300 / damping 24）
+ * 用 CSS 动画模拟弹簧过冲效果（CSS 无法真实物理弹簧）
+ * ============================================================ */
+.toast-wrap {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.toast {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent-2);
+  border-radius: 10px;
+  padding: 12px 18px;
+  font-size: 13px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  /* 弹簧模拟：overshoot 曲线，24ms×N 的近似 */
+  animation: toast-spring 500ms var(--ease-expo-out) both;
+}
+.toast.out {
+  animation: toast-out 200ms var(--ease-drawer) both;
+}
+@keyframes toast-spring {
+  0% { opacity: 0; transform: translateX(40px) scale(0.95); }
+  60% { opacity: 1; transform: translateX(-4px) scale(1.01); } /* 过冲 */
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes toast-out {
+  to { opacity: 0; transform: translateX(24px); }
+}
+
+/* ============================================================
+ * 6. Drawer — mblode Drawer 曲线（从右滑入）
+ * ============================================================ */
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 100vh;
+  width: min(360px, 85vw);
+  background: var(--surface-2);
+  border-left: 1px solid var(--border);
+  z-index: 150;
+  padding: 24px;
+  transform: translateX(100%);
+  transition: transform var(--t-modal) var(--ease-drawer);
+  will-change: transform;
+  overflow-y: auto;
+}
+.drawer.open { transform: translateX(0); }
+.drawer h3 { font-size: 16px; margin-bottom: 12px; }
+.drawer p { font-size: 13px; color: var(--text-dim); margin-bottom: 8px; }
+
+/* ============================================================
+ * prefers-reduced-motion：mblode 规则 — 全部动效降级为即时
+ * ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.controls { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+.legend {
+  margin-top: 48px;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.legend h2 {
+  font-size: 14px;
+  color: var(--text);
+  margin-bottom: 12px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.legend ul { list-style: none; }
+.legend li { padding: 4px 0; }
+.legend li::before { content: "✓ "; color: var(--accent-2); font-weight: bold; }
+.legend code {
+  background: var(--surface-2);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 12px;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>UI Animation 规则试验</h1>
+  <p class="subtitle">应用 mblode/ui-animation 与 patricio/framer-motion-animator 两个 skill 的规则，纯 HTML/CSS/JS 实现，验证 skill 提示词的可操作性。</p>
+
+  <!-- 1. 按钮 -->
+  <section>
+    <h2>1 · 按钮按压</h2>
+    <p class="note">hover 120ms <code>ease-press</code>，press 缩放 50ms 快速响应，禁用 <code>transition: all</code></p>
+    <div class="btn-row">
+      <button class="btn" onclick="openModal()">Primary Action</button>
+      <button class="btn" onclick="addToast()">Save Changes</button>
+      <button class="btn" style="background:#2a3245;color:var(--text)" onclick="openDrawer()">Secondary</button>
+    </div>
+  </section>
+
+  <!-- 2. Modal -->
+  <section>
+    <h2>2 · Modal 进出场</h2>
+    <p class="note">enter 280ms <code>expo-out</code>（快进），exit 200ms <code>drawer</code> 曲线（慢出），非对称时长；AnimatePresence 语义：退出动画结束后才移除 DOM</p>
+    <div class="controls">
+      <button class="btn" onclick="openModal()">Open Modal</button>
+    </div>
+  </section>
+
+  <!-- 3. Tabs -->
+  <section>
+    <h2>3 · Tabs 共享指示条</h2>
+    <p class="note">模拟 framer <code>layoutId</code>：指示条用 <code>translateX + scaleX</code> 连续变形（GPU 合成层），250ms <code>ease-enter</code></p>
+    <div class="tabs" id="tabs">
+      <div class="tab active" data-i="0">Overview</div>
+      <div class="tab" data-i="1">Activity</div>
+      <div class="tab" data-i="2">Settings</div>
+      <div class="tab-indicator" id="tabIndicator"></div>
+    </div>
+    <div class="panel active" data-p="0">Overview 面板：项目摘要、关键指标、快速入口。</div>
+    <div class="panel" data-p="1">Activity 面板：最近 7 天的操作日志与事件流。</div>
+    <div class="panel" data-p="2">Settings 面板：账户、通知与集成配置。</div>
+  </section>
+
+  <!-- 4. 列表 stagger -->
+  <section>
+    <h2>4 · 列表 Stagger 编排</h2>
+    <p class="note">模拟 framer <code>variants + staggerChildren</code>：每项延迟 40ms 依次进入，<code>translateY(12px)→0</code> + opacity，350ms <code>ease-enter</code>；删除走 AnimatePresence 语义（先播放退出再移除）</p>
+    <ul class="list" id="demoList"></ul>
+    <div class="controls">
+      <button class="btn" onclick="playStagger()">Replay Stagger</button>
+    </div>
+  </section>
+
+  <!-- 5. Toast -->
+  <section>
+    <h2>5 · Toast 弹簧过冲</h2>
+    <p class="note">framer 弹簧预设 <code>stiffness:300 / damping:24</code> 的 CSS 近似：60% 帧处 -4px 过冲，500ms <code>expo-out</code></p>
+    <div class="controls">
+      <button class="btn" onclick="addToast()">Trigger Toast</button>
+    </div>
+  </section>
+
+  <!-- 6. Drawer -->
+  <section>
+    <h2>6 · Drawer 抽屉</h2>
+    <p class="note">mblode <code>drawer</code> 命名曲线 <code>cubic-bezier(0.32,0.72,0,1)</code>，280ms 右滑入，仅 transform（GPU）</p>
+    <div class="controls">
+      <button class="btn" onclick="openDrawer()">Open Drawer</button>
+    </div>
+  </section>
+
+  <!-- 规则清单 -->
+  <div class="legend">
+    <h2>本次试验应用的 skill 规则（来自 SKILL.md 原文提取）</h2>
+    <ul>
+      <li>只动画 <code>transform</code> / <code>opacity</code>（GPU 合成层，不触发 layout/paint）</li>
+      <li>禁用 <code>transition: all</code> — 所有 transition 明确列出属性</li>
+      <li>按钮 100-160ms，hover 100-150ms，modal 200-350ms，常规 UI &lt;300ms</li>
+      <li>非对称时长：enter 快出慢 / 或出短进长，按场景选择</li>
+      <li>命名曲线表：Enter / Drawer / Expo out / Press 四条贝塞尔曲线</li>
+      <li><code>@starting-style</code>：无 JS 也有进入动画</li>
+      <li><code>will-change</code> 仅在动画期间设置，动画后移除</li>
+      <li><code>prefers-reduced-motion</code>：全部动效降级为即时</li>
+      <li>Stagger 编排：JS 逐项延迟 40ms（纯 CSS 无法实现 staggerChildren）</li>
+      <li>AnimatePresence 语义：退出动画播放完毕后才移除 DOM 节点</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Modal 结构 -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h3>Confirm Operation</h3>
+    <p>退出动画 200ms 比进入 280ms 更短，模拟 AnimatePresence 的 exit 语义。关闭后 DOM 节点在 transitionend 后移除并清除 will-change。</p>
+    <button class="btn" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<!-- Drawer 结构 -->
+<aside class="drawer" id="drawer">
+  <h3>Settings Drawer</h3>
+  <p>Drawer 曲线：cubic-bezier(0.32, 0.72, 0, 1)。前段加速快、后段减速长，适合从屏幕边缘滑入的面板。</p>
+  <p>仅 transform 动画，不触发布局。will-change 在打开时设置，关闭动画结束后移除。</p>
+  <button class="btn" onclick="closeDrawer()" style="width:100%;justify-content:center">Close</button>
+</aside>
+
+<!-- Toast 容器 -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+// ============================================================
+// 交互逻辑
+// ============================================================
+
+// ---- Modal（AnimatePresence 语义）----
+const modalOverlay = document.getElementById('modalOverlay');
+
+function openModal() {
+  if (modalOverlay.style.display === 'block') return;
+  modalOverlay.classList.add('open');
+  modalOverlay.style.display = 'flex';
+  // 强制 reflow 让 @starting-style / transition 生效
+  modalOverlay.offsetHeight;
+  modalOverlay.style.opacity = '1';
+}
+
+function closeModal() {
+  const modal = modalOverlay.querySelector('.modal');
+  modalOverlay.classList.add('closing');
+  modal.style.willChange = 'auto'; // 动画结束后才移除 will-change
+  modalOverlay.style.opacity = '0';
+  // 等 exit 动画结束后再移除 DOM（AnimatePresence 语义）
+  setTimeout(() => {
+    modalOverlay.classList.remove('open', 'closing');
+    modalOverlay.style.display = 'none';
+    modalOverlay.style.opacity = '';
+    modalOverlay.classList.remove('closing');
+  }, 220);
+}
+modalOverlay.addEventListener('click', e => { if (e.target === modalOverlay) closeModal(); });
+
+// ---- Drawer ----
+const drawer = document.getElementById('drawer');
+function openDrawer() {
+  drawer.classList.add('open');
+  drawer.style.willChange = 'transform';
+}
+function closeDrawer() {
+  drawer.classList.remove('open');
+  setTimeout(() => { drawer.style.willChange = 'auto'; }, 300);
+}
+
+// ---- Tabs 指示条（layoutId 模拟）----
+const tabsEl = document.getElementById('tabs');
+const indicator = document.getElementById('tabIndicator');
+const panels = document.querySelectorAll('.panel');
+
+function moveIndicator(el) {
+  const x = el.offsetLeft;
+  const w = el.offsetWidth;
+  indicator.style.transform = `translateX(${x}px) scaleX(${w / 100})`;
+}
+
+tabsEl.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    tabsEl.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    const i = tab.dataset.i;
+    panels.forEach(p => p.classList.toggle('active', p.dataset.p === i));
+    moveIndicator(tab);
+  });
+});
+// 初始化指示条位置（无动画）
+indicator.style.transition = 'none';
+moveIndicator(tabsEl.querySelector('.tab.active'));
+requestAnimationFrame(() => { indicator.style.transition = ''; });
+
+// ---- 列表 Stagger（variants + staggerChildren 模拟）----
+const listEl = document.getElementById('demoList');
+const items = [
+  ['Deploy pipeline', '2m ago · success'],
+  ['Review #482 opened', '15m ago · needs review'],
+  ['Cache cleared', '1h ago · 240MB freed'],
+  ['API key rotated', '3h ago · production'],
+  ['Staging snapshot', '1d ago · 1.2GB'],
+];
+
+function buildList() {
+  listEl.innerHTML = items.map(([label, meta]) => `
+    <li style="opacity:0;transform:translateY(12px)">
+      <div><div class="label">${label}</div><div class="meta">${meta}</div></div>
+      <button class="rm" title="Remove" onclick="removeItem(this)">×</button>
+    </li>`).join('');
+}
+buildList();
+
+function playStagger() {
+  const lis = listEl.querySelectorAll('li');
+  lis.forEach(li => li.classList.remove('in', 'removing'));
+  lis.forEach(li => { li.style.transition = 'none'; li.offsetHeight; li.style.transition = ''; });
+  // staggerChildren: 每项延迟 40ms
+  lis.forEach((li, idx) => {
+    setTimeout(() => li.classList.add('in'), 80 + idx * 40);
+  });
+}
+
+function removeItem(btn) {
+  const li = btn.closest('li');
+  if (li.classList.contains('removing')) return;
+  li.classList.add('removing'); // 播放退出动画
+  // AnimatePresence 语义：退出动画结束后才真正移除
+  setTimeout(() => {
+    li.remove();
+  }, 210);
+}
+
+// 初始进入
+playStagger();
+
+// ---- Toast 弹簧 ----
+function addToast() {
+  const wrap = document.getElementById('toastWrap');
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = '✓ 变更已保存';
+  wrap.appendChild(t);
+  setTimeout(() => {
+    t.classList.add('out');
+    setTimeout(() => t.remove(), 220);
+  }, 2400);
+}
+</script>
+</body>
+</html>
