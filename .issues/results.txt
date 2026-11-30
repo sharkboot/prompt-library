@@ -1,0 +1,53 @@
+OK	https://github.com/sharkboot/prompt-library/issues/2	前端 Skills: addyosmani/agent-skills
+OK	https://github.com/sharkboot/prompt-library/issues/3	前端 Skills: addyosmani/web-quality-skills
+ERR	前端 Skills: vercel-labs/agent-skills	Command failed: gh issue create --title "前端 Skills: vercel-labs/agent-skills" --body-file "E:/github/prompt-library/.issues/bodies/issue_3.md"
+Post "https://api.github.com/graphql": EOF
+
+OK	https://github.com/sharkboot/prompt-library/issues/4	前端 Skills: vercel-labs/next-skills
+OK	https://github.com/sharkboot/prompt-library/issues/5	前端 Skills: vercel-labs/skills
+OK	https://github.com/sharkboot/prompt-library/issues/6	前端 Skills: wshobson/agents
+OK	https://github.com/sharkboot/prompt-library/issues/7	前端 Skills: anthropics/skills
+OK	https://github.com/sharkboot/prompt-library/issues/8	前端 Skills: ConardLi/garden-skills
+OK	https://github.com/sharkboot/prompt-library/issues/9	前端 Skills: millionco/react-doctor
+OK	https://github.com/sharkboot/prompt-library/issues/10	前端 Skills: softaworks/agent-toolkit
+OK	https://github.com/sharkboot/prompt-library/issues/11	前端 Skills: remix-run/agent-skills
+OK	https://github.com/sharkboot/prompt-library/issues/12	前端 Skills: hyf0/vue-skills
+OK	https://github.com/sharkboot/prompt-library/issues/13	前端 Skills: antfu/skills
+OK	https://github.com/sharkboot/prompt-library/issues/14	前端 Skills: vuejs-ai/skills
+OK	https://github.com/sharkboot/prompt-library/issues/15	前端 Skills: nuxt/ui
+OK	https://github.com/sharkboot/prompt-library/issues/16	前端 Skills: onmax/nuxt-skills
+OK	https://github.com/sharkboot/prompt-library/issues/17	前端 Skills: analogjs/angular-skills
+OK	https://github.com/sharkboot/prompt-library/issues/18	前端 Skills: sveltejs/ai-tools
+OK	https://github.com/sharkboot/prompt-library/issues/19	前端 Skills: claude-skills/sveltekit-svelte5-tailwind-skill
+OK	https://github.com/sharkboot/prompt-library/issues/20	前端 Skills: callstackincubator/agent-skills
+OK	https://github.com/sharkboot/prompt-library/issues/21	前端 Skills: expo/skills
+OK	https://github.com/sharkboot/prompt-library/issues/22	前端 Skills: shadcn/ui
+OK	https://github.com/sharkboot/prompt-library/issues/23	前端 Skills: nextlevelbuilder/ui-ux-pro-max-skill
+OK	https://github.com/sharkboot/prompt-library/issues/24	前端 Skills: pbakaus/impeccable
+OK	https://github.com/sharkboot/prompt-library/issues/25	前端 Skills: mblode/agent-skills
+OK	https://github.com/sharkboot/prompt-library/issues/26	前端 Skills: patricio0312rev/skills
+OK	https://github.com/sharkboot/prompt-library/issues/27	前端 Skills: cloudai-x/threejs-skills
+OK	https://github.com/sharkboot/prompt-library/issues/28	前端 Skills: currents-dev/playwright-best-practices-skill
+OK	https://github.com/sharkboot/prompt-library/issues/29	前端 Skills: microsoft/playwright-cli
+OK	https://github.com/sharkboot/prompt-library/issues/30	前端 Skills: vercel-labs/agent-browser
+OK	https://github.com/sharkboot/prompt-library/issues/31	前端 Skills: lackeyjb/playwright-skill
+OK	https://github.com/sharkboot/prompt-library/issues/32	前端 Skills: sanyuan0704/sanyuan-skills
+OK	https://github.com/sharkboot/prompt-library/issues/33	前端 Skills: awesome-skills/code-review-skill
+OK	https://github.com/sharkboot/prompt-library/issues/34	前端 Skills: github/awesome-copilot
+OK	https://github.com/sharkboot/prompt-library/issues/35	前端 Skills: bmad-labs/skills
+OK	https://github.com/sharkboot/prompt-library/issues/36	前端 Skills: SpillwaveSolutions/mastering-typescript-skill
+OK	https://github.com/sharkboot/prompt-library/issues/37	前端 Skills: vercel/turborepo
+OK	https://github.com/sharkboot/prompt-library/issues/38	前端 Skills: nrwl/nx-ai-agents-config
+OK	https://github.com/sharkboot/prompt-library/issues/39	前端 Skills: better-auth/skills
+OK	https://github.com/sharkboot/prompt-library/issues/40	前端 Skills: clerk/skills
+OK	https://github.com/sharkboot/prompt-library/issues/41	前端 Skills: auth0/agent-skills
+OK	https://github.com/sharkboot/prompt-library/issues/42	前端 Skills: prisma/skills
+OK	https://github.com/sharkboot/prompt-library/issues/43	前端 Skills: supabase/agent-skills
+OK	https://github.com/sharkboot/prompt-library/issues/44	前端 Skills: remotion-dev/skills
+OK	https://github.com/sharkboot/prompt-library/issues/45	前端 Skills: deckardger/tanstack-agent-skills
+OK	https://github.com/sharkboot/prompt-library/issues/46	前端 Skills: vercel/components.build
+OK	https://github.com/sharkboot/prompt-library/issues/47	前端 Skills 索引: VoltAgent/awesome-agent-skills
+OK	https://github.com/sharkboot/prompt-library/issues/48	前端 Skills 索引: finfin/awesome-frontend-skills
+OK	https://github.com/sharkboot/prompt-library/issues/49	前端 Skills 索引: travisvn/awesome-claude-skills
+OK	https://github.com/sharkboot/prompt-library/issues/50	前端 Prompts 索引: ai-boost/awesome-prompts
+OK	https://github.com/sharkboot/prompt-library/issues/51	前端 Skills 索引: obra/superpowers

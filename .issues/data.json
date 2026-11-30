@@ -1,0 +1,461 @@
+[
+  {
+    "title": "前端 Skills: addyosmani/agent-skills",
+    "repo": "https://github.com/addyosmani/agent-skills",
+    "skill": "frontend-ui-engineering",
+    "cat": "综合",
+    "desc": "组件架构、设计系统、状态管理、响应式设计、WCAG 2.1 AA 无障碍；构建/修改用户界面时自动触发",
+    "install": "npx skills add addyosmani/agent-skills --skill frontend-ui-engineering",
+    "official": false
+  },
+  {
+    "title": "前端 Skills: addyosmani/web-quality-skills",
+    "repo": "https://github.com/addyosmani/web-quality-skills",
+    "skill": "web-quality",
+    "cat": "综合",
+    "desc": "基于 Lighthouse + Core Web Vitals 的 Web 质量优化（性能/可访问性/SEO/最佳实践，150+ 规则）；支持 React/Vue/Angular/Svelte/Next/Nuxt/Astro",
+    "install": "npx skills add addyosmani/web-quality-skills",
+    "official": false
+  },
+  {
+    "title": "前端 Skills: vercel-labs/agent-skills",
+    "repo": "https://github.com/vercel-labs/agent-skills",
+    "skill": "react-best-practices, web-design-guidelines, react-native-guidelines, react-view-transitions, composition-patterns",
+    "cat": "综合",
+    "desc": "Vercel 官方：React/Next.js 性能 40+ 规则、UI 审查 100+ 规则、React Native 16 规则、View Transitions 动画、组合模式",
+    "install": "npx skills add vercel-labs/agent-skills",
+    "official": true
+  },
+  {
+    "title": "前端 Skills: vercel-labs/next-skills",
+    "repo": "https://github.com/vercel-labs/next-skills",
+    "skill": "next-best-practices",
+    "cat": "综合",
+    "desc": "Next.js 15+ 文件约定、RSC 边界、async params、Runtime 选择、hydration 错误、Suspense",
+    "install": "npx skills add vercel-labs/next-skills",
+    "official": true
+  },
+  {
+    "title": "前端 Skills: vercel-labs/skills",
+    "repo": "https://github.com/vercel-labs/skills",
+    "skill": "Skills CLI",
+    "cat": "工具",
+    "desc": "官方 Skills 安装工具：npx skills add/remove/list，支持 38+ agents",
+    "install": "-",
+    "official": true
+  },
+  {
+    "title": "前端 Skills: wshobson/agents",
+    "repo": "https://github.com/wshobson/agents",
+    "skill": "react-state-management, nextjs-app-router-patterns, tailwind-design-system, monorepo-management, e2e-testing-patterns",
+    "cat": "综合",
+    "desc": "185 个 agent skills，覆盖 React/Angular/Vue/Next/Tailwind/测试等",
+    "install": "npx skills add wshobson/agents --skill <name>",
+    "official": false
+  },
+  {
+    "title": "前端 Skills: anthropics/skills",
+    "repo": "https://github.com/anthropics/skills",
+    "skill": "webapp-testing",
+    "cat": "综合",
+    "desc": "Anthropic 官方。用 Python Playwright 测试本地 web app，含 with_server.py 助手和先侦察后行动模式",
+    "install": "npx skills add anthropics/skills --skill webapp-testing",
+    "official": true
+  },
+  {
+    "title": "前端 Skills: ConardLi/garden-skills",
+    "repo": "https://github.com/ConardLi/garden-skills",
+    "skill": "web-design-engineer, motion-showreel, web-video-presentation, beautiful-article, gpt-image-2, kb-retriever",
+    "cat": "综合",
+    "desc": "6 个生产级 skill：Web 设计（25 风格配方+6 设计流派）、Motion 视频、Web 演示（23 主题）、精美文章、GPT Image 2 生图、本地知识库检索",
+    "install": "npx skills add ConardLi/garden-skills -s <name>",
+    "official": false
+  },
+  {
+    "title": "前端 Skills: millionco/react-doctor",
+    "repo": "https://github.com/millionco/react-doctor",
+    "skill": "react-doctor",
+    "cat": "React",
+    "desc": "扫描 React 代码库的安全/性能/正确性/架构问题，输出 0-100 分 + 可操作诊断",
+    "install": "npx skills add millionco/react-doctor --skill react-doctor",
+    "official": false
+  },
+  {
+    "title": "前端 Skills: softaworks/agent-toolkit",
+    "repo": "https://github.com/softaworks/agent-toolkit",
+    "skill": "react-dev",
+    "cat": "React",
+    "desc": "React 19 TypeScript 类型安全指南（组件模式、事件处理、Hook 类型、泛型组件、Server Components、TanStack Router）",
+    "install": "npx skills add softaworks/agent-toolkit --skill react-dev",
+    "official": false
+  },
+  {
+    "title": "前端 Skills: remix-run/agent-skills",
+    "repo": "https://github.com/remix-run/agent-skills",
+    "skill": "react-router-framework-mode",
+    "cat": "React",
+    "desc": "React Router 全栈框架模式（loaders、actions、middleware）",
+    "install": "npx skills add remix-run/agent-skills --skill react-router-framework-mode",
+    "official": true
+  },
+  {
+    "title": "前端 Skills: hyf0/vue-skills",
+    "repo": "https://github.com/hyf0/vue-skills",
+    "skill": "vue-best-practices, vue-debug-guides",
+    "cat": "Vue/Nuxt",
+    "desc": "Vue 开发最佳实践 + 调试指南",
+    "install": "npx skills add hyf0/vue-skills --skill <name>",
+    "official": false
+  },
+  {
+    "title": "前端 Skills: antfu/skills",
+    "repo": "https://github.com/antfu/skills",
+    "skill": "vue, nuxt, vite, vitepress, vueuse-functions",
+    "cat": "Vue/Nuxt",
+    "desc": "Anthony Fu 维护：Vue/Nuxt/Vite/VitePress/VueUse 全家桶",
+    "install": "npx skills add antfu/skills --skill <name>",
+    "official": false
+  },
+  {
+    "title": "前端 Skills: vuejs-ai/skills",
+    "repo": "https://github.com/vuejs-ai/skills",
+    "skill": "vue-pinia-best-practices, create-adaptable-composable",
+    "cat": "Vue/Nuxt",
+    "desc": "Pinia 状态管理最佳实践 + 可复用 composable 设计模式",
+    "install": "npx skills add vuejs-ai/skills --skill <name>",
+    "official": false
+  },
+  {
+    "title": "前端 Skills: nuxt/ui",
+    "repo": "https://github.com/nuxt/ui",
+    "skill": "nuxt-ui",
+    "cat": "Vue/Nuxt",
+    "desc": "Nuxt UI 组件开发",
+    "install": "npx skills add nuxt/ui --skill nuxt-ui",
+    "official": true
+  },
+  {
+    "title": "前端 Skills: onmax/nuxt-skills",
+    "repo": "https://github.com/onmax/nuxt-skills",
+    "skill": "nuxt, reka-ui, nuxt-ui",
+    "cat": "Vue/Nuxt",
+    "desc": "Nuxt 综合开发 + Reka UI（headless Vue 组件）+ Nuxt UI 集成",
+    "install": "npx skills add onmax/nuxt-skills --skill <name>",
+    "official": false
+  },
+  {
+    "title": "前端 Skills: analogjs/angular-skills",
+    "repo": "https://github.com/analogjs/angular-skills",
+    "skill": "angular-component, angular-signals, angular-forms, angular-routing, angular-http, angular-di",
+    "cat": "Angular",
+    "desc": "Angular v20+ standalone + signal-based 默认。组件/Signal 状态/表单/路由/HTTP/DI",
+    "install": "npx skills add analogjs/angular-skills --skill <name>",
+    "official": true
+  },
+  {
+    "title": "前端 Skills: sveltejs/ai-tools",
+    "repo": "https://github.com/sveltejs/ai-tools",
+    "skill": "svelte-code-writer",
+    "cat": "Svelte",
+    "desc": "Svelte 代码生成（官方团队维护）",
+    "install": "npx skills add sveltejs/ai-tools --skill svelte-code-writer",
+    "official": true
+  },
+  {
+    "title": "前端 Skills: claude-skills/sveltekit-svelte5-tailwind-skill",
+    "repo": "https://github.com/claude-skills/sveltekit-svelte5-tailwind-skill",
+    "skill": "sveltekit-svelte5-tailwind",
+    "cat": "Svelte",
+    "desc": "SvelteKit 2 + Svelte 5 + Tailwind CSS v4 集成",
+    "install": "npx skills add claude-skills/sveltekit-svelte5-tailwind-skill",
+    "official": false
+  },
+  {
+    "title": "前端 Skills: callstackincubator/agent-skills",
+    "repo": "https://github.com/callstackincubator/agent-skills",
+    "skill": "react-native-best-practices",
+    "cat": "React Native",
+    "desc": "16 规则 7 章节（性能/架构/平台特定模式）",
+    "install": "npx skills add callstackincubator/agent-skills --skill react-native-best-practices",
+    "official": true
+  },
+  {
+    "title": "前端 Skills: expo/skills",
+    "repo": "https://github.com/expo/skills",
+    "skill": "expo skills",
+    "cat": "React Native",
+    "desc": "Expo 开发最佳实践",
+    "install": "npx skills add expo/skills",
+    "official": true
+  },
+  {
+    "title": "前端 Skills: shadcn/ui",
+    "repo": "https://ui.shadcn.com/docs/skills",
+    "skill": "shadcn",
+    "cat": "UI/设计",
+    "desc": "shadcn/ui 官方：项目检测（isRSC/Tailwind 版本/图标库）、严格组合规则（FieldGroup/语义色/gap 布局/图标 data-icon）、CLI 工作流",
+    "install": "npx shadcn@latest add skills",
+    "official": true
+  },
+  {
+    "title": "前端 Skills: nextlevelbuilder/ui-ux-pro-max-skill",
+    "repo": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+    "skill": "ui-ux-pro-max",
+    "cat": "UI/设计",
+    "desc": "50+ 风格、161 色彩组合、57 字体配对、99 UX 原则、25 图表类型；支持 --design-system/--domain/--stack 查询",
+    "install": "npx skills add nextlevelbuilder/ui-ux-pro-max-skill",
+    "official": false
+  },
+  {
+    "title": "前端 Skills: pbakaus/impeccable",
+    "repo": "https://github.com/pbakaus/impeccable",
+    "skill": "frontend-design",
+    "cat": "UI/设计",
+    "desc": "增强版 Anthropic frontend-design，精选反模式（排版/色彩/布局/动效），引导 AI 产出差异化生产级 UI",
+    "install": "npx skills add pbakaus/impeccable --skill frontend-design",
+    "official": false
+  },
+  {
+    "title": "前端 Skills: mblode/agent-skills",
+    "repo": "https://github.com/mblode/agent-skills",
+    "skill": "ui-animation",
+    "cat": "UI/设计",
+    "desc": "UI 动画规则：只用 transform/opacity、200-300ms 时长、prefers-reduced-motion、CSS 优先原则",
+    "install": "npx skills add mblode/agent-skills --skill ui-animation",
+    "official": false
+  },
+  {
+    "title": "前端 Skills: patricio0312rev/skills",
+    "repo": "https://github.com/patricio0312rev/skills",
+    "skill": "framer-motion-animator",
+    "cat": "UI/设计",
+    "desc": "Framer Motion 完整指南（variants/stagger/页面转场/滚动/手势/无障碍）",
+    "install": "npx skills add patricio0312rev/skills --skill framer-motion-animator",
+    "official": false
+  },
+  {
+    "title": "前端 Skills: cloudai-x/threejs-skills",
+    "repo": "https://github.com/cloudai-x/threejs-skills",
+    "skill": "threejs-animation",
+    "cat": "UI/设计",
+    "desc": "Three.js 动画系统（AnimationClip/AnimationMixer/骨骼动画/Morph Targets/动画混合）",
+    "install": "npx skills add cloudai-x/threejs-skills --skill threejs-animation",
+    "official": false
+  },
+  {
+    "title": "前端 Skills: currents-dev/playwright-best-practices-skill",
+    "repo": "https://github.com/currents-dev/playwright-best-practices-skill",
+    "skill": "playwright-best-practices",
+    "cat": "测试",
+    "desc": "Playwright E2E/组件/API/视觉回归/无障碍测试最佳实践",
+    "install": "npx skills add currents-dev/playwright-best-practices-skill",
+    "official": true
+  },
+  {
+    "title": "前端 Skills: microsoft/playwright-cli",
+    "repo": "https://github.com/microsoft/playwright-cli",
+    "skill": "playwright-cli",
+    "cat": "测试",
+    "desc": "Microsoft 官方 Playwright CLI skill",
+    "install": "npx skills add microsoft/playwright-cli --skill playwright-cli",
+    "official": true
+  },
+  {
+    "title": "前端 Skills: vercel-labs/agent-browser",
+    "repo": "https://github.com/vercel-labs/agent-browser",
+    "skill": "agent-browser",
+    "cat": "测试",
+    "desc": "快速持久浏览器自动化：15+ 命令类别（导航/快照/交互/数据提取/截图/JS 求值）；支持 headless/headed/远程云浏览器",
+    "install": "npx skills add vercel-labs/agent-browser --skill agent-browser",
+    "official": false
+  },
+  {
+    "title": "前端 Skills: lackeyjb/playwright-skill",
+    "repo": "https://github.com/lackeyjb/playwright-skill",
+    "skill": "playwright-skill",
+    "cat": "测试",
+    "desc": "模型调用式浏览器自动化：Claude 自主编写并执行 Playwright 代码做测试验证（可见浏览器、渐进披露、安全清理）",
+    "install": "npx skills add lackeyjb/playwright-skill",
+    "official": false
+  },
+  {
+    "title": "前端 Skills: sanyuan0704/sanyuan-skills",
+    "repo": "https://github.com/sanyuan0704/sanyuan-skills",
+    "skill": "code-review-expert",
+    "cat": "代码质量",
+    "desc": "综合代码审查：SOLID 原则、安全扫描（XSS/注入/SSRF）、性能（N+1/缓存）、错误处理；P0-P3 严重度分级",
+    "install": "npx skills add sanyuan0704/sanyuan-skills --path skills/code-review-expert",
+    "official": false
+  },
+  {
+    "title": "前端 Skills: awesome-skills/code-review-skill",
+    "repo": "https://github.com/awesome-skills/code-review-skill",
+    "skill": "code-review-skill",
+    "cat": "代码质量",
+    "desc": "11+ 语言/框架指南（React 19/Vue 3.5/TS/Java/Go/Rust/C/C++/CSS/架构/性能）；四阶段审查流程；6 级严重度标签；渐进加载",
+    "install": "git clone https://github.com/awesome-skills/code-review-skill ~/.claude/skills/code-review-skill",
+    "official": false
+  },
+  {
+    "title": "前端 Skills: github/awesome-copilot",
+    "repo": "https://github.com/github/awesome-copilot",
+    "skill": "web-design-reviewer, chrome-devtools, playwright-generate-test, playwright-explore-website",
+    "cat": "代码质量",
+    "desc": "GitHub 官方 Copilot 资源：Web 设计审查、Chrome DevTools 协议自动化调试、Playwright 测试生成/网站探索",
+    "install": "npx skills add github/awesome-copilot --skill <name>",
+    "official": true
+  },
+  {
+    "title": "前端 Skills: bmad-labs/skills",
+    "repo": "https://github.com/bmad-labs/skills",
+    "skill": "typescript-clean-code, typescript-unit-testing, typescript-e2e-testing",
+    "cat": "TypeScript",
+    "desc": "TS 整洁代码模式/架构约定/重构指南 + Jest 单测（DeepMocked/mongodb-memory-server/pg-mem）+ E2E 测试策略 + TDD 工作流",
+    "install": "npx skills add bmad-labs/skills --skill <name>",
+    "official": false
+  },
+  {
+    "title": "前端 Skills: SpillwaveSolutions/mastering-typescript-skill",
+    "repo": "https://github.com/SpillwaveSolutions/mastering-typescript-skill",
+    "skill": "mastering-typescript",
+    "cat": "TypeScript",
+    "desc": "企业级 TS 5.9+：泛型/映射类型/条件类型/satisfies/Zod 验证/React+NestJS 集成/现代工具链（Vite 7/pnpm/ESLint 9）",
+    "install": "npx skills add SpillwaveSolutions/mastering-typescript-skill --skill mastering-typescript",
+    "official": false
+  },
+  {
+    "title": "前端 Skills: vercel/turborepo",
+    "repo": "https://github.com/vercel/turborepo",
+    "skill": "turborepo",
+    "cat": "构建工具",
+    "desc": "任务管道、缓存、远程缓存、CI 优化",
+    "install": "npx skills add vercel/turborepo",
+    "official": true
+  },
+  {
+    "title": "前端 Skills: nrwl/nx-ai-agents-config",
+    "repo": "https://github.com/nrwl/nx-ai-agents-config",
+    "skill": "nx",
+    "cat": "构建工具",
+    "desc": "Nx 工作区探索、代码生成、任务执行、CI 监控",
+    "install": "npx skills add nrwl/nx-ai-agents-config",
+    "official": true
+  },
+  {
+    "title": "前端 Skills: better-auth/skills",
+    "repo": "https://github.com/better-auth/skills",
+    "skill": "better-auth-best-practices",
+    "cat": "认证/ORM",
+    "desc": "Better Auth 最佳实践",
+    "install": "npx skills add better-auth/skills --skill better-auth-best-practices",
+    "official": true
+  },
+  {
+    "title": "前端 Skills: clerk/skills",
+    "repo": "https://github.com/clerk/skills",
+    "skill": "clerk, clerk-setup, clerk-nextjs-patterns",
+    "cat": "认证/ORM",
+    "desc": "Clerk 认证核心/初始化/Next.js 集成模式",
+    "install": "npx skills add clerk/skills --skill <name>",
+    "official": true
+  },
+  {
+    "title": "前端 Skills: auth0/agent-skills",
+    "repo": "https://github.com/auth0/agent-skills",
+    "skill": "auth0-react, auth0-nextjs, auth0-angular, auth0-vue, auth0-react-native, auth0-mfa",
+    "cat": "认证/ORM",
+    "desc": "Auth0 全框架认证（React/Next/Angular/Vue/React Native/MFA）",
+    "install": "npx skills add auth0/agent-skills --skill <name>",
+    "official": true
+  },
+  {
+    "title": "前端 Skills: prisma/skills",
+    "repo": "https://github.com/prisma/skills",
+    "skill": "prisma-cli, prisma-client-api, prisma-upgrade-v7, prisma-database-setup, prisma-postgres",
+    "cat": "认证/ORM",
+    "desc": "Prisma 全栈 ORM（CLI/Client API/v7 升级/数据库初始化/Postgres）",
+    "install": "npx skills add prisma/skills",
+    "official": true
+  },
+  {
+    "title": "前端 Skills: supabase/agent-skills",
+    "repo": "https://github.com/supabase/agent-skills",
+    "skill": "supabase",
+    "cat": "认证/ORM",
+    "desc": "Supabase：Postgres 最佳实践、Edge Functions、RLS",
+    "install": "npx skills add supabase/agent-skills",
+    "official": true
+  },
+  {
+    "title": "前端 Skills: remotion-dev/skills",
+    "repo": "https://github.com/remotion-dev/skills",
+    "skill": "remotion",
+    "cat": "其他",
+    "desc": "React 视频生产（28 规则：动画/字幕/3D/音频/图表）",
+    "install": "npx skills add remotion-dev/skills",
+    "official": true
+  },
+  {
+    "title": "前端 Skills: deckardger/tanstack-agent-skills",
+    "repo": "https://github.com/deckardger/tanstack-agent-skills",
+    "skill": "tanstack-start-best-practices, tanstack-query-best-practices",
+    "cat": "其他",
+    "desc": "TanStack Start 全栈框架最佳实践 + TanStack Query 最佳实践",
+    "install": "npx skills add deckardger/tanstack-agent-skills --skill <name>",
+    "official": false
+  },
+  {
+    "title": "前端 Skills: vercel/components.build",
+    "repo": "https://github.com/vercel/components.build",
+    "skill": "building-components",
+    "cat": "其他",
+    "desc": "Vercel 组件构建指南",
+    "install": "npx skills add vercel/components.build --skill building-components",
+    "official": true
+  },
+  {
+    "title": "前端 Skills 索引: VoltAgent/awesome-agent-skills",
+    "repo": "https://github.com/VoltAgent/awesome-agent-skills",
+    "skill": "awesome-agent-skills",
+    "cat": "索引",
+    "desc": "官方 Agent Skills 精选集，手挑非 AI 生成",
+    "install": "-",
+    "official": false
+  },
+  {
+    "title": "前端 Skills 索引: finfin/awesome-frontend-skills",
+    "repo": "https://github.com/finfin/awesome-frontend-skills",
+    "skill": "awesome-frontend-skills",
+    "cat": "索引",
+    "desc": "前端相关 Agent Skills 仓库清单（含 SKILL.md）",
+    "install": "-",
+    "official": false
+  },
+  {
+    "title": "前端 Skills 索引: travisvn/awesome-claude-skills",
+    "repo": "https://github.com/travisvn/awesome-claude-skills",
+    "skill": "awesome-claude-skills",
+    "cat": "索引",
+    "desc": "Claude Skills 发现索引",
+    "install": "-",
+    "official": false
+  },
+  {
+    "title": "前端 Prompts 索引: ai-boost/awesome-prompts",
+    "repo": "https://github.com/ai-boost/awesome-prompts",
+    "skill": "awesome-prompts",
+    "cat": "索引",
+    "desc": "提示词集合（含 frontend_developer / frontend_taste_engineer 等）",
+    "install": "-",
+    "official": false
+  },
+  {
+    "title": "前端 Skills 索引: obra/superpowers",
+    "repo": "https://github.com/obra/superpowers",
+    "skill": "superpowers",
+    "cat": "索引",
+    "desc": "Agent skills 社区发现",
+    "install": "-",
+    "official": false
+  }
+]
